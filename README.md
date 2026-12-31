@@ -43,9 +43,9 @@ The user supplied this exact target:
 - Branch: `production`
 - Services: `postgres,auth`
 
-A secure GitHub Actions provisioning workflow is prepared at `.github/workflows/neon-provision.yml`. It requires a project-scoped Neon API key stored as the repository Actions secret `NEON_API_KEY`. The key must never be committed or pasted into chat. Once that secret is added, the workflow can be triggered by updating `ops/neon-provision.trigger`; it will initialize the supplied project, preview the Neon config plan, deploy the requested services, run the build/tests and commit only generated project configuration (not local environment secrets).
+**Provisioning workflow completed successfully** in GitHub Actions, initializing and deploying the supplied target and committing generated Neon project configuration. This does not yet confirm that NUDGE's app code is connected to Neon or that production authentication is integrated.
 
-The project identifiers are recorded, but Neon provisioning is not yet confirmed.
+Successful workflow: https://github.com/Harshy4x-dev/NUDGE/actions/runs/52944222981
 
 ### Database connection policy
 
@@ -58,7 +58,8 @@ The project identifiers are recorded, but Neon provisioning is not yet confirmed
 
 - `CREDIT_SYSTEM.md` — approved hybrid subscription and usage-credit rules.
 - `docs/PRODUCTION_READINESS.md` — production gates and implementation checklist.
-- `docs/NEON_SETUP.md` — exact Neon CLI target and provisioning sequence.
+- `docs/NEON_SETUP.md` — Neon provisioning status and setup guide.
+- `emails/otp-verification.html` — approved OTP email template, not yet wired to live delivery.
 - `supabase/schema.sql` — historical Supabase-specific draft only. It is **not directly executable on Neon**.
 
 ## Build and test
@@ -79,18 +80,18 @@ GitHub Actions runs the same checks on pushes and pull requests to `main`.
 The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch.
 
 - Vercel project: https://vercel.com/abbie10/nudge
-- Latest verified production deployment: https://nudge-2f7x5m6s3-abbie10.vercel.app
+- Production deployment: https://nudge-35o8nkb2q-abbie10.vercel.app
 
 The static production deployment is READY. This confirms hosting only; it does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
 
 ## Production implementation sequence
 
-1. Add the project-scoped `NEON_API_KEY` repository secret and run the prepared provisioning workflow.
-2. Verify generated `neon.ts` configuration and service environment-variable names without exposing secret values.
-3. Connect Neon to the Vercel project using encrypted server-side environment variables.
+1. Inspect generated Neon environment-variable names and configure encrypted server-side variables.
+2. Verify Neon Postgres connectivity and Managed Better Auth setup/schema.
+3. Connect trusted Vercel server-side functions to Neon.
 4. Confirm the Managed Better Auth identity schema before writing NUDGE migrations.
 5. Implement workspace, membership, subscription and credit tables with server-side tenant authorization.
 6. Implement atomic, idempotent credit reservation/settlement/release, rollover and expiry.
-7. Configure Resend SMTP and verify real email OTP delivery and expiry/rate limits.
+7. Configure Resend SMTP and wire the approved OTP template; verify delivery and expiry/rate limits.
 8. Add AI gateway, official channel providers, payment webhooks and safe automation.
 9. Complete cross-tenant, auth, billing, webhook, accessibility, security and backup/restore tests before production launch.
