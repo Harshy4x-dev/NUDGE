@@ -43,3 +43,6 @@ Neon Managed Auth is provisioned but is not selected as NUDGE's authoritative id
 ## Design preservation
 
 Security work must not replace or redesign the existing NUDGE visual system. New screens and states must use the existing components and styles.
+
+
+The browser-only demo is explicitly unsafe for real account authentication.
