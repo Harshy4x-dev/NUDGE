@@ -27,3 +27,22 @@ test("no Supabase public browser credentials are required by the Neon app config
   const env = await read(".env.example");
   assert.doesNotMatch(env, /^SUPABASE_(URL|PUBLISHABLE_KEY)=/m);
 });
+
+
+test("project documentation agrees on the approved password plus fresh OTP policy", async () => {
+  const readme = await read("README.md");
+  const authPlan = await read("docs/NEON_AUTH_IMPLEMENTATION.md");
+  const security = await read("SECURITY.md");
+  assert.match(readme, /Password \+ a fresh email OTP at every sign-in/);
+  assert.match(authPlan, /passwordless sign-in endpoint/i);
+  assert.match(authPlan, /direct API calls cannot create a session/i);
+  assert.match(security, /fresh email OTP at every sign-in/);
+});
+
+test("production documentation keeps the browser-only authentication clearly marked as unsafe", async () => {
+  const authPlan = await read("docs/NEON_AUTH_IMPLEMENTATION.md");
+  const readiness = await read("docs/PRODUCTION_READINESS.md");
+  assert.match(authPlan, /browser-only demo/i);
+  assert.match(readiness, /Remove demo code display and localStorage authentication gate/);
+  assert.match(readiness, /passwordless Email OTP sign-in cannot create a session/i);
+});
