@@ -10,14 +10,17 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Dependency-free Node build validation added.
 - [x] Baseline Node tests added.
 - [x] GitHub Actions CI added for pushes and pull requests to `main`.
-- [ ] Confirm latest CI workflow completes successfully.
-- [ ] Confirm latest Vercel deployment reaches `READY`.
+- [x] CI build and tests pass.
+- [x] Vercel static output directory configured; latest deployment reached `READY`.
 - [ ] Add a custom domain after production application readiness.
 
 ## Neon provisioning
 
 - [x] User supplied target organization ID, project ID, production branch and requested services.
+- [x] Secure GitHub Actions provisioning workflow prepared.
+- [ ] Add project-scoped `NEON_API_KEY` repository secret.
 - [ ] Run `neon init` with the supplied target identifiers.
+- [ ] Preview the Neon config plan and resolve any conflicts safely.
 - [ ] Run `neon deploy` and verify Postgres and Managed Better Auth services.
 - [ ] Inspect generated `neon.ts` and actual environment-variable names.
 - [ ] Configure encrypted server-side Vercel environment variables.
@@ -79,7 +82,7 @@ Production launch is blocked until:
 
 ## Current blockers
 
-- Neon CLI initialization/deployment has not yet been verified.
+- The provisioning workflow is waiting for the project-scoped Neon API key to be stored as the GitHub Actions secret `NEON_API_KEY`.
 - No Neon-specific NUDGE migration has been applied.
 - No production Better Auth or Resend credentials are configured.
 - The current browser-only OTP and localStorage gate remain demo-only.
