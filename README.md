@@ -43,7 +43,7 @@ The approved stack is **Supabase + Vercel + Resend**.
 
 **Important:** The schema is committed but has not yet been applied to a dedicated NUDGE Supabase project. No NUDGE Supabase project, production secrets, Resend SMTP credentials, or real authentication integration has been configured. The current browser-only OTP remains demo-only and must not be used for real accounts.
 
-The Vercel project has been created and linked to this repository. Its initial deployment is still being checked.
+The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch. The first production deployment completed successfully on 2026-12-31.\n\n- Production deployment: https://nudge-szu3e18l8-abbie10.vercel.app\n- Vercel project: https://vercel.com/abbie10/nudge\n\nThis confirms the static prototype is hosted; it does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
 
 ### Production implementation sequence
 
