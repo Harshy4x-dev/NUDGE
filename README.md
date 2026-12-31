@@ -36,14 +36,16 @@ The approved stack is **Neon + Vercel + Resend**.
 
 ### Neon project
 
-The user supplied the following target for CLI initialization:
+The user supplied this exact target:
 
 - Organization: `org-aged-mode-46346467`
 - Project: `shy-king-67893916`
 - Branch: `production`
 - Services: `postgres,auth`
 
-The project identifiers are recorded, but CLI initialization/deployment and service connectivity still require verification. Do not treat the project as provisioned merely because IDs were supplied.
+A secure GitHub Actions provisioning workflow is prepared at `.github/workflows/neon-provision.yml`. It requires a project-scoped Neon API key stored as the repository Actions secret `NEON_API_KEY`. The key must never be committed or pasted into chat. Once that secret is added, the workflow can be triggered by updating `ops/neon-provision.trigger`; it will initialize the supplied project, preview the Neon config plan, deploy the requested services, run the build/tests and commit only generated project configuration (not local environment secrets).
+
+The project identifiers are recorded, but Neon provisioning is not yet confirmed.
 
 ### Database connection policy
 
@@ -77,13 +79,13 @@ GitHub Actions runs the same checks on pushes and pull requests to `main`.
 The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch.
 
 - Vercel project: https://vercel.com/abbie10/nudge
-- Latest known production deployment: https://nudge-if1lz609x-abbie10.vercel.app
+- Latest verified production deployment: https://nudge-2f7x5m6s3-abbie10.vercel.app
 
-A READY static deployment confirms hosting only. It does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
+The static production deployment is READY. This confirms hosting only; it does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
 
 ## Production implementation sequence
 
-1. Complete Neon CLI initialization and deploy the requested Postgres/Auth services.
+1. Add the project-scoped `NEON_API_KEY` repository secret and run the prepared provisioning workflow.
 2. Verify generated `neon.ts` configuration and service environment-variable names without exposing secret values.
 3. Connect Neon to the Vercel project using encrypted server-side environment variables.
 4. Confirm the Managed Better Auth identity schema before writing NUDGE migrations.
