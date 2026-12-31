@@ -11,27 +11,27 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Baseline Node tests added.
 - [x] GitHub Actions CI added for pushes and pull requests to `main`.
 - [x] CI build and tests pass.
-- [x] Vercel static output directory configured; latest deployment reached `READY`.
+- [x] Vercel static output directory configured; deployment reached `READY`.
 - [ ] Add a custom domain after production application readiness.
 
 ## Neon provisioning
 
 - [x] User supplied target organization ID, project ID, production branch and requested services.
-- [x] Secure GitHub Actions provisioning workflow prepared.
-- [ ] Add project-scoped `NEON_API_KEY` repository secret.
-- [ ] Run `neon init` with the supplied target identifiers.
-- [ ] Preview the Neon config plan and resolve any conflicts safely.
-- [ ] Run `neon deploy` and verify Postgres and Managed Better Auth services.
-- [ ] Inspect generated `neon.ts` and actual environment-variable names.
+- [x] Project-scoped `NEON_API_KEY` repository secret configured without exposing its value.
+- [x] Run `neon init` with supplied target identifiers.
+- [x] Preview Neon config plan and deploy requested services successfully in GitHub Actions.
+- [x] Generated `neon.ts` and `.neon` project configuration committed.
+- [ ] Inspect generated environment-variable names from workflow output.
 - [ ] Configure encrypted server-side Vercel environment variables.
 - [ ] Verify pooled and direct Postgres connection strings independently.
 - [ ] Confirm no production secret is present in Git or browser bundles.
+- [ ] Verify app-level Postgres and Managed Better Auth connectivity.
 
 ## Authentication and email
 
 - [ ] Confirm Managed Better Auth tables and actual user ID type.
 - [ ] Replace browser-only OTP with server-managed email OTP.
-- [ ] Configure Resend SMTP with a verified sender domain.
+- [ ] Configure Resend SMTP with a verified sender domain and wire the approved `emails/otp-verification.html` template.
 - [ ] Enforce OTP expiry, one-time use, attempt limits, resend cooldown and server-side rate limits.
 - [ ] Verify session refresh, sign-out, recovery and account enumeration protections.
 - [ ] Remove demo code display and localStorage authentication gate before real users are invited.
@@ -82,8 +82,8 @@ Production launch is blocked until:
 
 ## Current blockers
 
-- The provisioning workflow is waiting for the project-scoped Neon API key to be stored as the GitHub Actions secret `NEON_API_KEY`.
+- Neon CLI provisioning completed successfully, but application connectivity and auth integration are not verified.
 - No Neon-specific NUDGE migration has been applied.
-- No production Better Auth or Resend credentials are configured.
+- No production Better Auth or Resend credentials are configured in the app.
 - The current browser-only OTP and localStorage gate remain demo-only.
 - Real channel messaging, AI gateway and billing are not connected.
