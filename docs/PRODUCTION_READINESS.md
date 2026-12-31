@@ -21,22 +21,26 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Run `neon init` with supplied target identifiers.
 - [x] Preview Neon config plan and deploy requested services successfully in GitHub Actions.
 - [x] Generated `neon.ts` and `.neon` project configuration committed.
-- [x] Inspect generated environment-variable names from workflow output: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_BRANCH`, `NEON_BRANCH_ID`, `NEON_FUNCTION_HOST_SUFFIX` (names only; values remain secret).
+- [x] Inspect generated environment-variable names from workflow output (names only; values remain secret).
 - [ ] Configure encrypted server-side Vercel environment variables.
 - [ ] Verify pooled and direct Postgres connection strings independently.
 - [ ] Confirm no production secret is present in Git or browser bundles.
 - [ ] Verify app-level Postgres connectivity.
+- [ ] Review and create the dedicated `nudge_auth` schema on a non-production branch.
 
 ## Authentication and email
 
 - [x] Approve password + email OTP at every sign-in.
-- [x] Confirm Neon Managed Better Auth's documented plugin list does not include Two-Factor; its Email OTP feature is passwordless sign-in, not the required password second factor.
-- [ ] Confirm final self-hosted Better Auth architecture and dedicated auth schema on Neon Postgres.
-- [ ] Add Better Auth Two-Factor plugin with email OTP delivery through server-side Resend.
-- [ ] Add and review auth schema migrations; apply to a non-production/test branch first.
+- [x] Confirm Better Auth Two-Factor plugin withholds the pending session until second-factor verification succeeds.
+- [x] Document self-hosted Better Auth on Neon Postgres as the app auth architecture; Neon Managed Auth remains provisioned but is not the app's authoritative auth system.
+- [x] Document forced 2FA enrollment at user creation, alternate sign-in restrictions and no trusted-device bypass.
+- [ ] Add Better Auth, `pg`, and Resend dependencies with a synchronized lockfile.
+- [ ] Add server-side Better Auth instance and Vercel auth handler.
+- [ ] Add the Better Auth browser client and connect existing auth UI without visual changes.
+- [ ] Verify every new user has OTP 2FA enabled and cannot disable it.
 - [ ] Verify password sign-in withholds the authenticated session until OTP succeeds.
 - [ ] Verify OTP expiry, single use, attempt limits, resend cooldown and server-side rate limits.
-- [ ] Configure Resend sender domain and connect the approved `emails/otp-verification.html` template.
+- [ ] Configure Resend sender domain and connect `emails/otp-verification.html`.
 - [ ] Verify email verification, password reset, session refresh, sign-out and revocation.
 - [ ] Remove demo code display and localStorage authentication gate before real users are invited.
 
@@ -46,7 +50,7 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [ ] Enforce workspace membership checks on every tenant-scoped server request.
 - [ ] Test two independent users in separate workspaces.
 - [ ] Verify non-members cannot read another workspace's data.
-- [ ] Verify browser clients cannot write wallets, lots, ledger entries, reservations or subscription state.
+- [ ] Verify browser clients cannot write wallets, ledger entries, reservations or subscription state.
 - [ ] Add rate limits, secure headers, input validation and audit logging.
 
 ## Credit wallet and billing
@@ -87,7 +91,7 @@ Production launch is blocked until:
 ## Current blockers
 
 - Neon CLI provisioning completed successfully and generated environment-variable names have been inspected, but application connectivity is not verified.
-- Neon Managed Auth is provisioned, but its supported managed plugin set does not currently provide the required password + email OTP second-factor flow. A self-hosted Better Auth Two-Factor implementation is the current implementation direction; no production auth service has been switched.
+- Neon Managed Auth is provisioned but is not selected as NUDGE's authoritative auth system; self-hosted Better Auth with its Two-Factor plugin is the documented implementation direction.
 - No NUDGE-specific application or auth migration has been applied.
 - No production Better Auth or Resend credentials are configured in the app.
 - The current browser-only OTP and localStorage gate remain demo-only.
