@@ -43,6 +43,17 @@ The plugin challenges credential sign-ins only for users whose `twoFactorEnabled
 
 These controls must be verified against the exact installed Better Auth version with integration tests. Do not assume a visual UI restriction is an enforcement boundary.
 
+## Email verification and password reset — endpoint safety requirement
+
+Better Auth's Email OTP plugin can deliver OTPs for email verification and password reset, but it also provides a passwordless email-OTP sign-in endpoint. That sign-in path is not the approved NUDGE login flow and must not be allowed to create a session.
+
+- Prefer the Email OTP plugin only for `email-verification` and `forget-password` purposes, using the existing Resend sender.
+- Before enabling the plugin, verify the installed Better Auth version's supported way to disable or reject its passwordless sign-in endpoint at the server boundary. Do not rely on hiding the UI button or omitting the client method.
+- If that endpoint cannot be reliably disabled, do not enable the Email OTP plugin. Implement verification/reset through a separately reviewed server-side flow that cannot create a passwordless session.
+- Add integration tests that call the passwordless email-OTP sign-in endpoint directly and prove it cannot authenticate an account, including an already-registered account.
+- Email verification must mark the email verified without creating a session. Password reset must require a valid, expiring, single-use code and must not sign the user in automatically.
+- Keep the Two-Factor plugin's login OTP separate from verification/reset OTP purposes. Never reuse one code across purposes.
+
 ## OTP and email controls
 
 - Configure `twoFactor({ otpOptions: { sendOTP, storeOTP: "hashed", period, ... } })` using the installed version's supported options.
@@ -87,7 +98,7 @@ Do not enable real-user sign-in or invite customers until all of the following a
 - Every account has 2FA enabled at creation; no user can turn it off.
 - Password verification alone never creates a session.
 - Every credential sign-in requires a fresh email OTP; no trusted-device bypass exists.
-- Alternate sign-in endpoints cannot bypass 2FA.
+- Alternate sign-in endpoints cannot bypass 2FA, including the Email OTP plugin's passwordless sign-in route if that plugin is used.
 - OTP expiry, one-time use, attempt limits, resend cooldown and server-side rate limits pass tests.
 - Email verification, password reset, session refresh, expiry, revocation and sign-out work.
 - Production domain, trusted origins, secure cookies and CSRF protections are configured.
@@ -99,6 +110,7 @@ Do not enable real-user sign-in or invite customers until all of the following a
 
 - **Approved sign-in:** password + email OTP at every sign-in.
 - **Auth implementation:** self-hosted Better Auth Two-Factor plugin on Neon Postgres; Resend for OTP delivery.
+- **Email verification/reset:** OTP-based flow is required, but the Better Auth Email OTP plugin must not be enabled until its passwordless sign-in endpoint is securely blocked and tested.
 - **Neon Managed Auth:** provisioned but not selected as NUDGE's authoritative identity/session system.
 - **Production safety:** do not disable/reconfigure provisioned Neon Managed Auth, apply auth migrations to production, change live auth settings, or invite customers until the final implementation has been reviewed and tested.
 - **Design:** keep the existing NUDGE visual design unchanged. Replace demo behavior behind the existing auth page; do not redesign it.
