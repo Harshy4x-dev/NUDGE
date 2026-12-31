@@ -24,7 +24,7 @@ Do not create a duplicate Neon project or change these identifiers without a con
 - [x] Neon CLI initialized the supplied project and production branch.
 - [x] Neon deployment workflow completed successfully, including config plan, deploy, build and tests.
 - [x] Generated `neon.ts` and `.neon` project configuration was committed.
-- [ ] Inspect the workflow's environment-variable output and confirm exact generated names without exposing values.
+- [x] Exact environment-variable names were verified from the successful workflow logs.
 - [ ] Configure the required encrypted server-side environment variables in Vercel and Neon.
 - [ ] Verify actual Postgres connectivity and Managed Better Auth OTP/session lifecycle end-to-end.
 
@@ -32,16 +32,23 @@ Successful provisioning confirms the CLI deployment workflow ran; it does **not*
 
 Successful workflow: https://github.com/Harshy4x-dev/NUDGE/actions/runs/52944222981
 
+## Generated environment-variable names
+
+Neon CLI reported the following names (values are intentionally not copied into this document):
+
+- `DATABASE_URL` — Postgres pooled/application connection.
+- `DATABASE_URL_UNPOOLED` — direct Postgres connection.
+- `NEON_AUTH_BASE_URL` — Neon Auth endpoint.
+- `NEON_AUTH_JWKS_URL` — Neon Auth JWKS endpoint.
+- `NEON_BRANCH`
+- `NEON_BRANCH_ID`
+- `NEON_FUNCTION_HOST_SUFFIX`
+
+The output did not report a Better Auth secret or Resend sender/API credential. Do not invent these; verify the relevant Neon Auth and Resend configuration interfaces before integration.
+
 ## Vercel configuration
 
 Connect the generated Neon services to the existing Vercel project `nudge` (team `abbie10`). Keep all credentials encrypted and server-side. Set the appropriate production, preview and development environment targets deliberately. Do not expose a database URL, Better Auth secret or Resend key to browser code.
-
-Expected secret categories (exact generated names must be checked from the CLI output):
-
-- Pooled Postgres connection string for serverless application queries.
-- Direct Postgres connection string for migrations.
-- Better Auth secret and canonical application URL.
-- Resend SMTP/API credentials and verified sender address.
 
 Do not guess or fabricate secret values.
 
@@ -96,6 +103,7 @@ These checks cover the existing static prototype only. After Neon CLI deployment
 
 - Neon CLI provisioning workflow completed successfully for the supplied project and production branch.
 - Generated Neon project configuration is committed.
+- Generated environment-variable names are known; their values still need to be securely configured for the application.
 - Static build and tests passed in the provisioning workflow.
 - Neon application connection, auth/OTP wiring, Vercel environment configuration and end-to-end tests remain incomplete.
 - No Neon-specific NUDGE migration has been applied.
