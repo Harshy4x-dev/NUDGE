@@ -67,3 +67,13 @@ test("Neon business data model preserves tenant and ledger safety boundaries", a
   assert.match(model, /production Neon branch/);
   assert.match(model, /Manual messages remain available when the AI credit balance is zero/);
 });
+
+test("workspace authorization contract requires server-side tenant isolation", async () => {
+  const contract = await read("docs/SESSION_AUTHORIZATION_CONTRACT.md");
+  assert.match(contract, /A valid Better Auth session proves identity only/);
+  assert.match(contract, /workspace-scoped database predicates/);
+  assert.match(contract, /forged workspace_id, user_id, role, owner_id or created_by/i);
+  assert.match(contract, /removed member's existing session immediately loses access/);
+  assert.match(contract, /background job fails closed/);
+  assert.match(contract, /No production launch is permitted based solely on this document/);
+});
