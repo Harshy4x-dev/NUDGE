@@ -1,36 +1,46 @@
 # NUDGE production readiness checklist
 
-This checklist separates completed hosting work from services that still need implementation and verification. The current browser app remains a demo.
+The current application is still a browser-only prototype. Hosting and repository checks are not proof of a production backend.
 
 ## Hosting and source control
 
 - [x] GitHub repository: `Harshy4x-dev/NUDGE`, default branch `main`.
 - [x] Vercel project connected to the repository.
-- [x] Initial production deployment reached `READY`.
-- [ ] Confirm the latest documentation-only deployment reaches `READY`.
-- [ ] Add a custom domain after the production application is ready.
-- [ ] Add CI checks for syntax, tests, dependency and secret scanning.
+- [x] Static production deployment reached `READY`.
+- [x] Dependency-free Node build validation added.
+- [x] Baseline Node tests added.
+- [x] GitHub Actions CI added for pushes and pull requests to `main`.
+- [ ] Confirm latest CI workflow completes successfully.
+- [ ] Confirm latest Vercel deployment reaches `READY`.
+- [ ] Add a custom domain after production application readiness.
 
-## Dedicated backend provisioning
+## Neon provisioning
 
-- [ ] Create a separate Supabase project for NUDGE. Do not reuse another product's project.
-- [ ] Resolve the Supabase free-project limit in the existing organization before provisioning.
-- [ ] Apply the committed schema through a timestamped migration.
-- [ ] Run Supabase security advisors and resolve all high-risk findings.
-- [ ] Verify RLS with at least two independent test users in different workspaces.
-- [ ] Verify non-members cannot read workspace, contacts, conversations, subscriptions, wallets, lots, ledger entries or reservations.
-- [ ] Verify browser clients cannot write balances, credit lots, ledger entries, reservations or subscription state.
-- [ ] Verify admin-only operations reject ordinary workspace members.
-- [ ] Verify SECURITY DEFINER helpers use a fixed search path and only trusted authorization checks.
+- [x] User supplied target organization ID, project ID, production branch and requested services.
+- [ ] Run `neon init` with the supplied target identifiers.
+- [ ] Run `neon deploy` and verify Postgres and Managed Better Auth services.
+- [ ] Inspect generated `neon.ts` and actual environment-variable names.
+- [ ] Configure encrypted server-side Vercel environment variables.
+- [ ] Verify pooled and direct Postgres connection strings independently.
+- [ ] Confirm no production secret is present in Git or browser bundles.
 
 ## Authentication and email
 
-- [ ] Replace browser-only OTP with Supabase Auth email OTP.
-- [ ] Configure Resend as Supabase custom SMTP using secrets stored in Supabase, not source code.
-- [ ] Use the Supabase email template token (`{{ .Token }}`) rather than a confirmation URL.
-- [ ] Enforce OTP expiry, one-time use, attempt limits, resend cooldown and rate limits server-side.
-- [ ] Verify session refresh, sign-out, password recovery and account enumeration protections.
-- [ ] Remove the demo code display and localStorage authentication gate before real users are invited.
+- [ ] Confirm Managed Better Auth tables and actual user ID type.
+- [ ] Replace browser-only OTP with server-managed email OTP.
+- [ ] Configure Resend SMTP with a verified sender domain.
+- [ ] Enforce OTP expiry, one-time use, attempt limits, resend cooldown and server-side rate limits.
+- [ ] Verify session refresh, sign-out, recovery and account enumeration protections.
+- [ ] Remove demo code display and localStorage authentication gate before real users are invited.
+
+## Tenant data and security
+
+- [ ] Create Neon migrations for workspaces, memberships, subscriptions and credit tables.
+- [ ] Enforce workspace membership checks on every tenant-scoped server request.
+- [ ] Test two independent users in separate workspaces.
+- [ ] Verify non-members cannot read another workspace's data.
+- [ ] Verify browser clients cannot write wallets, lots, ledger entries, reservations or subscription state.
+- [ ] Add rate limits, secure headers, input validation and audit logging.
 
 ## Credit wallet and billing
 
@@ -57,17 +67,20 @@ This checklist separates completed hosting work from services that still need im
 
 ## Release gates
 
-A production release is blocked until all of the following are true:
-
-1. Dedicated Supabase project exists and the migration is applied.
-2. Cross-tenant RLS tests pass.
-3. Real email OTP and session handling pass security tests.
+Production launch is blocked until:
+1. Neon Postgres and Managed Better Auth services are deployed and verified.
+2. Real email OTP and session handling pass security tests.
+3. Cross-tenant authorization tests pass.
 4. No service credentials are exposed to the browser.
 5. Credit ledger concurrency and idempotency tests pass.
 6. Payment and channel webhooks are authenticated and replay-safe.
 7. Backup/restore, monitoring, incident response and access review are documented.
-8. The current demo-only labels, sample data and simulated send paths are removed or clearly isolated from production.
+8. Demo-only labels, sample data and simulated send paths are removed or clearly isolated from production.
 
-## Current blocker
+## Current blockers
 
-The existing Supabase organization has reached its limit of two active free projects. NUDGE must wait for a free project slot or an approved organization plan change. No existing project should be deleted, paused or repurposed without identifying it and confirming it is safe to change.
+- Neon CLI initialization/deployment has not yet been verified.
+- No Neon-specific NUDGE migration has been applied.
+- No production Better Auth or Resend credentials are configured.
+- The current browser-only OTP and localStorage gate remain demo-only.
+- Real channel messaging, AI gateway and billing are not connected.
