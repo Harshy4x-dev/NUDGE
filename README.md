@@ -25,19 +25,35 @@ The existing design is intentionally retained. New features must fit the current
 - AI relies on an optional browser-provided sample integration. A production AI provider must be called from a trusted server; provider credentials must never be shipped to the browser.
 - Autopilot is a demonstration and must not be enabled for real customer conversations until server-side permissions, policy checks, rate limits, audit logging, and human escalation are implemented.
 
-## Production architecture direction
+## Approved production architecture
 
-1. **Backend foundation:** server-side API, persistent database, tenant isolation, schema validation, rate limiting, audit events, and environment-managed secrets.
-2. **Authentication:** replace browser-only OTP with server-generated, expiring, single-use codes delivered through an email provider; hash stored codes, limit attempts and resends, and establish secure sessions.
-3. **AI gateway:** server-side model access, tenant-scoped business knowledge, prompt-injection defenses, output validation, usage limits, and safe logging.
-4. **Messaging integrations:** provider-approved APIs and webhooks, signature verification, idempotency, retries, delivery states, and per-channel consent/permission checks.
-5. **Automation:** explicit workflow permissions, dry-run testing, pause controls, human escalation, and immutable action history.
-6. **Quality and launch:** automated tests, accessibility checks, security review, backup/restore testing, monitoring, and deployment verification.
+The approved stack is **Supabase + Vercel + Resend**.
 
-## Product principles
+- **Supabase Auth:** server-issued email OTP and sessions. Configure the email template to use `{{ .Token }}` and configure Resend as custom SMTP.
+- **Supabase Postgres:** tenant-scoped workspaces, memberships, subscriptions and the credit ledger.
+- **Supabase Edge Functions:** trusted operations for credit reservations/settlement, top-ups, workspace provisioning and provider webhooks.
+- **Vercel:** frontend hosting and Git-connected deployments.
+- **Resend:** authentication email delivery and transactional email.
 
-- Preserve the user's existing theme and design.
-- Treat users fairly; use proportionate safeguards rather than arbitrary account expulsions.
-- Give users clear explanations, control, and an appeal path for meaningful restrictions.
-- Never claim an integration, delivery, metric, or security property that has not been verified.
-- Require human review for sensitive financial, legal, contractual, or otherwise high-impact commitments.
+### Backend foundation files
+
+- `supabase/schema.sql` — initial workspace, membership, subscription, wallet, credit-lot, ledger, reservation and member-limit schema with RLS.
+- `supabase/README.md` — setup and security notes.
+- `.env.example` — public configuration placeholders and comments for server-only secrets.
+
+**Important:** The schema is committed but has not yet been applied to a dedicated NUDGE Supabase project. No NUDGE Supabase project, production secrets, Resend SMTP credentials, or real authentication integration has been configured. The current browser-only OTP remains demo-only and must not be used for real accounts.
+
+The Vercel project has been created and linked to this repository. Its initial deployment is still being checked.
+
+### Production implementation sequence
+
+1. Create a dedicated NUDGE Supabase project; never reuse another product's database.
+2. Apply the schema as a timestamped Supabase migration and run security advisors and tenant-isolation tests.
+3. Replace browser-only demo OTP with Supabase Auth email OTP delivered through Resend SMTP.
+4. Implement trusted Edge Functions for workspace provisioning and atomic credit reserve/settle/release.
+5. Add subscriptions, renewal rollover, top-ups, payment webhook verification and opt-in auto top-up.
+6. Add the AI gateway with tenant knowledge, prompt-injection defenses, output validation and cost metering.
+7. Implement real provider APIs/webhooks with signature verification, idempotency and retries.
+8. Implement safe automation with permissions, dry runs, pause, human escalation and audit.
+9. Add tests, accessibility, security review, backups, monitoring and production deployment.
+
