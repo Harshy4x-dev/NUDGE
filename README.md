@@ -27,33 +27,47 @@ The existing design is intentionally retained. New features must fit the current
 
 ## Approved production architecture
 
-The approved stack is **Supabase + Vercel + Resend**.
+The approved stack is now **Neon + Vercel + Resend**.
 
-- **Supabase Auth:** server-issued email OTP and sessions. Configure the email template to use `{{ .Token }}` and configure Resend as custom SMTP.
-- **Supabase Postgres:** tenant-scoped workspaces, memberships, subscriptions and the credit ledger.
-- **Supabase Edge Functions:** trusted operations for credit reservations/settlement, top-ups, workspace provisioning and provider webhooks.
-- **Vercel:** frontend hosting and Git-connected deployments.
-- **Resend:** authentication email delivery and transactional email.
+- **Neon Postgres:** primary relational database for workspaces, memberships, subscriptions, credit lots, reservations and the append-only credit ledger.
+- **Neon Managed Better Auth:** authentication and sessions, including email OTP. Auth tables and identity references must be confirmed from the provisioned Neon project before finalizing the application schema.
+- **Vercel:** frontend hosting and trusted server-side application functions.
+- **Resend:** production authentication and transactional email delivery through Neon Managed Better Auth custom SMTP or verified auth webhooks.
+- **Database access:** server-side only. The browser must never receive a database connection string or privileged database credential. Workspace membership checks must be enforced in trusted server code and/or carefully designed Postgres RLS policies.
 
-### Backend foundation files
+### Database connection policy
 
-- `supabase/schema.sql` — initial workspace, membership, subscription, wallet, credit-lot, ledger, reservation and member-limit schema with RLS.
-- `supabase/README.md` — setup and security notes.
-- `.env.example` — public configuration placeholders and comments for server-only secrets.
+- Use Neon's pooled connection string for normal application traffic where appropriate.
+- Keep a separate direct connection string for schema migrations and operations that require a stable Postgres session.
+- Keep all connection strings and API keys in Vercel/Neon secret settings, never in Git or browser code.
+- Use transactions, unique idempotency keys and row-level locking for credit reservation, settlement, release, rollover and top-up operations.
 
-**Important:** The schema is committed but has not yet been applied to a dedicated NUDGE Supabase project. No NUDGE Supabase project, production secrets, Resend SMTP credentials, or real authentication integration has been configured. The current browser-only OTP remains demo-only and must not be used for real accounts.
+### Existing backend foundation
 
-The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch. The first production deployment completed successfully on 2026-12-31.\n\n- Production deployment: https://nudge-szu3e18l8-abbie10.vercel.app\n- Vercel project: https://vercel.com/abbie10/nudge\n\nThis confirms the static prototype is hosted; it does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
+- `CREDIT_SYSTEM.md` — approved hybrid subscription and usage-credit rules.
+- `docs/PRODUCTION_READINESS.md` — production gates and implementation checklist.
+- `supabase/schema.sql` — historical Supabase-specific draft only. It references Supabase's `auth.users`, `auth.uid()`, roles and RLS conventions; it is **not directly executable on Neon**.
+- `supabase/README.md` — historical Supabase setup notes; superseded by `docs/NEON_SETUP.md`.
 
-### Production implementation sequence
+**No NUDGE Neon project has been provisioned yet.** The database schema has not been migrated or applied to Neon. No production credentials, Resend SMTP credentials, real authentication integration, or real channel integrations have been configured. The current browser-only OTP remains demo-only and must not be used for real accounts.
 
-1. Create a dedicated NUDGE Supabase project; never reuse another product's database.
-2. Apply the schema as a timestamped Supabase migration and run security advisors and tenant-isolation tests.
-3. Replace browser-only demo OTP with Supabase Auth email OTP delivered through Resend SMTP.
-4. Implement trusted Edge Functions for workspace provisioning and atomic credit reserve/settle/release.
-5. Add subscriptions, renewal rollover, top-ups, payment webhook verification and opt-in auto top-up.
-6. Add the AI gateway with tenant knowledge, prompt-injection defenses, output validation and cost metering.
-7. Implement real provider APIs/webhooks with signature verification, idempotency and retries.
-8. Implement safe automation with permissions, dry runs, pause, human escalation and audit.
-9. Add tests, accessibility, security review, backups, monitoring and production deployment.
+The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch. The first production deployment completed successfully on 2026-12-31.
 
+- Production deployment: https://nudge-szu3e18l8-abbie10.vercel.app
+- Vercel project: https://vercel.com/abbie10/nudge
+
+This confirms the static prototype is hosted; it does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
+
+## Production implementation sequence
+
+1. Provision a dedicated NUDGE Neon project in a suitable European region; do not reuse another product's database.
+2. Enable Neon Managed Better Auth and configure email OTP.
+3. Verify the Better Auth table/identity schema and then create a timestamped Neon migration for NUDGE's workspace and credit tables.
+4. Implement server-side workspace authorization and test cross-tenant isolation before exposing any data.
+5. Implement trusted atomic credit reserve/settle/release operations, idempotency, rollover and expiry.
+6. Configure Resend custom SMTP or signed auth webhooks; verify delivery and OTP expiry/rate limits.
+7. Add subscriptions, payment webhook verification, top-ups and opt-in auto top-up.
+8. Add the AI gateway with tenant knowledge, prompt-injection defenses, output validation and cost metering.
+9. Implement real provider APIs/webhooks with signature verification, idempotency and retries.
+10. Implement safe automation with permissions, dry runs, pause, human escalation and audit.
+11. Add tests, accessibility, security review, backups, monitoring and production deployment.
