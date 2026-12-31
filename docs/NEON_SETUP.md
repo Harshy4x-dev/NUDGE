@@ -11,8 +11,6 @@ Preserve the existing NUDGE visual design exactly.
 
 ## Supplied Neon target
 
-The user supplied these exact CLI initialization identifiers:
-
 - Organization ID: `org-aged-mode-46346467`
 - Project ID: `shy-king-67893916`
 - Branch: `production`
@@ -20,35 +18,31 @@ The user supplied these exact CLI initialization identifiers:
 
 Do not create a duplicate Neon project or change these identifiers without a confirmed reason.
 
-## CLI provisioning sequence
+## Provisioning handoff
 
-Run from the NUDGE repository root in a Node.js environment with network access:
+A GitHub Actions workflow has been prepared at `.github/workflows/neon-provision.yml`. It runs the Neon CLI in a clean CI environment and keeps the API key out of the repository.
+
+The one required owner action is:
+
+1. In Neon Console, create a **project-scoped API key** for the supplied NUDGE project (preferred over an account-wide key).
+2. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Set the secret name to `NEON_API_KEY` and paste the key as its value. Do not paste the key into a chat, issue, commit or workflow log.
+4. Tell the assistant when the secret is saved. The workflow can then be triggered by a small commit to `ops/neon-provision.trigger`.
+
+The workflow runs:
 
 ```bash
 npm i -g neon@latest
-```
-
-If global installation is unavailable:
-
-```bash
-npx neon@latest
-```
-
-Initialize the supplied project:
-
-```bash
-neon init -y --org-id org-aged-mode-46346467 --project-id shy-king-67893916 --branch production --services postgres,auth
-```
-
-Deploy the service configuration:
-
-```bash
+neon init -y --no-agent-setup --org-id org-aged-mode-46346467 --project-id shy-king-67893916 --branch production --services postgres,auth
+neon config plan
 neon deploy
+npm run build
+npm test
 ```
 
-If the CLI opens browser sign-in, complete that flow. If login times out, run `neon login` and retry. Review the generated `neon.ts` and environment variable names. Never commit `.env.local`, `.env`, database URLs, API keys, or auth secrets.
+It prints environment variable **names only**, removes local `.env` files before committing, and commits generated project configuration only. It does not apply `--update-existing` automatically: if Neon reports a conflict with existing production branch settings, it stops for review rather than silently overriding them.
 
-**Provisioning status:** target identifiers are recorded; successful `neon init` and `neon deploy` output has not yet been verified. Do not claim the services are live until the CLI confirms deployment.
+If the CLI reports a branch/config conflict, review the plan before authorizing any update.
 
 ## Vercel configuration
 
@@ -94,7 +88,7 @@ Do not assume Neon Auth automatically provides Supabase-style Postgres RLS claim
 
 ## Build and verification
 
-The repository now has dependency-free Node scripts:
+The repository has dependency-free Node scripts:
 
 ```bash
 npm run build
@@ -111,9 +105,9 @@ These checks cover the existing static prototype only. After Neon CLI deployment
 ## Current status
 
 - Neon target IDs and CLI command recorded.
-- Build/test scripts and GitHub Actions validation added.
-- Neon CLI initialization/deployment still needs actual execution evidence.
-- Managed Better Auth schema and application integration not yet verified.
-- Resend credentials and sender-domain verification not yet configured for NUDGE.
+- Secure GitHub Actions provisioning workflow prepared; awaiting the project-scoped `NEON_API_KEY` secret.
+- Build/test checks pass in GitHub Actions.
+- Vercel static production deployment is READY.
 - No Neon migration has been applied.
+- Resend credentials and sender-domain verification not yet configured for NUDGE.
 - Existing Supabase SQL retained as historical reference only.
