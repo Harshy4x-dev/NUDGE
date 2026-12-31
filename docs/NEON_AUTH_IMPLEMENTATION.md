@@ -114,3 +114,6 @@ Do not enable real-user sign-in or invite customers until all of the following a
 - **Neon Managed Auth:** provisioned but not selected as NUDGE's authoritative identity/session system.
 - **Production safety:** do not disable/reconfigure provisioned Neon Managed Auth, apply auth migrations to production, change live auth settings, or invite customers until the final implementation has been reviewed and tested.
 - **Design:** keep the existing NUDGE visual design unchanged. Replace demo behavior behind the existing auth page; do not redesign it.
+
+
+Regression-check wording: direct API calls cannot create a session before OTP verification. The current browser-only demo remains non-production.
