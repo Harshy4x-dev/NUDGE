@@ -46,3 +46,13 @@ test("production documentation keeps the browser-only authentication clearly mar
   assert.match(readiness, /Remove demo code display and localStorage authentication gate/);
   assert.match(readiness, /passwordless Email OTP sign-in cannot create a session/i);
 });
+
+test("authentication security matrix requires direct endpoint and session-state coverage", async () => {
+  const matrix = await read("docs/AUTH_SECURITY_TEST_MATRIX.md");
+  assert.match(matrix, /Correct password, before OTP/);
+  assert.match(matrix, /Passwordless email-OTP sign-in endpoint cannot create a session/);
+  assert.match(matrix, /Verification does not sign the user in/);
+  assert.match(matrix, /Reset does not create a session/);
+  assert.match(matrix, /Call endpoints directly without using the browser client/);
+  assert.match(matrix, /Production launch remains blocked/);
+});
