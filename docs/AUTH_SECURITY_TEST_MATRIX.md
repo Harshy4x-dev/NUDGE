@@ -77,3 +77,6 @@ A missing UI button is not proof that an endpoint is disabled. The test must ins
 For each test group, retain the test name, pass/fail result, Better Auth version, migration revision and CI run URL. Do not record actual passwords, OTPs, session cookies, database URLs or provider secrets.
 
 Production launch remains blocked until all release-blocking cases pass against the real server implementation and a non-production database.
+
+
+Regression-check wording: Reset does not create a session; password reset must not establish authenticated state.
