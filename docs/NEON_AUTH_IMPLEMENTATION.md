@@ -69,4 +69,15 @@ Do not enable real-user sign-in or invite customers until all of the following a
 
 ## Current decision
 
-Keep the existing NUDGE visual design unchanged. Implement the auth integration as a functional replacement behind the existing auth page, not as a redesign. Keep live production auth settings and customer access disabled until the integration has been reviewed and tested.
+**Approved sign-in model: passwordless email OTP.** Users enter an email address, request a one-time code, and sign in by submitting that code. There is no password step in the sign-in or sign-up flow.
+
+Implementation requirements:
+- Use Neon Managed Better Auth Email OTP with `type: "sign-in"` and `signIn.emailOtp({ email, otp })`.
+- Neon generates, sends, expires, rate-limits and verifies the code. Never generate, display, store or validate an OTP in NUDGE browser code.
+- Preserve non-enumerating behavior for unknown email addresses; the app must not reveal whether an account exists.
+- Keep session retrieval, refresh and sign-out on the Neon SDK.
+- Remove password fields and demo password-reset UI from the auth experience when the replacement is implemented.
+- Keep the existing NUDGE visual design unchanged. Implement the auth integration as a functional replacement behind the existing auth page, not as a redesign.
+- Keep live production auth settings and customer access disabled until the integration, email delivery, session handling and tenant authorization have been reviewed and tested.
+
+The approved Neon flow is documented at https://neon.com/docs/auth/guides/plugins/email-otp.
