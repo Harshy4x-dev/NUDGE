@@ -56,3 +56,14 @@ test("authentication security matrix requires direct endpoint and session-state 
   assert.match(matrix, /Call endpoints directly without using the browser client/);
   assert.match(matrix, /Production launch remains blocked/);
 });
+
+test("Neon business data model preserves tenant and ledger safety boundaries", async () => {
+  const model = await read("docs/NEON_DATA_MODEL.md");
+  assert.match(model, /business data model/);
+  assert.match(model, /workspace_id/);
+  assert.match(model, /composite foreign keys/);
+  assert.match(model, /two concurrent reservations cannot overspend/i);
+  assert.match(model, /ledger rows as immutable/i);
+  assert.match(model, /production Neon branch/);
+  assert.match(model, /Manual messages remain available when the AI credit balance is zero/);
+});
