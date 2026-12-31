@@ -25,16 +25,19 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [ ] Configure encrypted server-side Vercel environment variables.
 - [ ] Verify pooled and direct Postgres connection strings independently.
 - [ ] Confirm no production secret is present in Git or browser bundles.
-- [ ] Verify app-level Postgres and Managed Better Auth connectivity.
+- [ ] Verify app-level Postgres connectivity.
 
 ## Authentication and email
 
-- [ ] Confirm Managed Better Auth tables and actual user ID type.
-- [x] Approve passwordless email OTP as the NUDGE sign-in model (no password step).
-- [ ] Replace browser-only OTP with Neon Managed Better Auth email OTP (codes generated and verified by Neon; the frontend only calls the SDK).
-- [ ] Configure Resend SMTP with a verified sender domain and wire the approved `emails/otp-verification.html` template.
-- [ ] Enforce OTP expiry, one-time use, attempt limits, resend cooldown and server-side rate limits.
-- [ ] Verify session refresh, sign-out, recovery and account enumeration protections.
+- [x] Approve password + email OTP at every sign-in.
+- [x] Confirm Neon Managed Better Auth's documented plugin list does not include Two-Factor; its Email OTP feature is passwordless sign-in, not the required password second factor.
+- [ ] Confirm final self-hosted Better Auth architecture and dedicated auth schema on Neon Postgres.
+- [ ] Add Better Auth Two-Factor plugin with email OTP delivery through server-side Resend.
+- [ ] Add and review auth schema migrations; apply to a non-production/test branch first.
+- [ ] Verify password sign-in withholds the authenticated session until OTP succeeds.
+- [ ] Verify OTP expiry, single use, attempt limits, resend cooldown and server-side rate limits.
+- [ ] Configure Resend sender domain and connect the approved `emails/otp-verification.html` template.
+- [ ] Verify email verification, password reset, session refresh, sign-out and revocation.
 - [ ] Remove demo code display and localStorage authentication gate before real users are invited.
 
 ## Tenant data and security
@@ -67,13 +70,13 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [ ] Verify inbound webhook signatures and outbound delivery receipts.
 - [ ] Add idempotency, bounded retries, dead-letter handling and delivery-status tracking.
 - [ ] Keep Autopilot off by default until permission checks, rate limits, audit logs, pause controls and human escalation pass tests.
-- [ ] Preserve human review for sensitive, financial, legal, refund and complaint conversations.
+- [ ] Preserve human review for sensitive commitments, financial, legal, refund and complaint conversations.
 
 ## Release gates
 
 Production launch is blocked until:
-1. Neon Postgres and Managed Better Auth services are deployed and verified.
-2. Real email OTP and session handling pass security tests.
+1. Neon Postgres connectivity and the final authoritative auth service are verified.
+2. Password + email OTP and session handling pass security tests.
 3. Cross-tenant authorization tests pass.
 4. No service credentials are exposed to the browser.
 5. Credit ledger concurrency and idempotency tests pass.
@@ -83,8 +86,9 @@ Production launch is blocked until:
 
 ## Current blockers
 
-- Neon CLI provisioning completed successfully and generated environment-variable names have been inspected, but application connectivity and auth integration are not verified.
-- No Neon-specific NUDGE migration has been applied.
+- Neon CLI provisioning completed successfully and generated environment-variable names have been inspected, but application connectivity is not verified.
+- Neon Managed Auth is provisioned, but its supported managed plugin set does not currently provide the required password + email OTP second-factor flow. A self-hosted Better Auth Two-Factor implementation is the current implementation direction; no production auth service has been switched.
+- No NUDGE-specific application or auth migration has been applied.
 - No production Better Auth or Resend credentials are configured in the app.
 - The current browser-only OTP and localStorage gate remain demo-only.
 - Real channel messaging, AI gateway and billing are not connected.
