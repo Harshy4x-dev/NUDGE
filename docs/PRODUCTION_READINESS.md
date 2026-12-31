@@ -21,7 +21,7 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Run `neon init` with supplied target identifiers.
 - [x] Preview Neon config plan and deploy requested services successfully in GitHub Actions.
 - [x] Generated `neon.ts` and `.neon` project configuration committed.
-- [ ] Inspect generated environment-variable names from workflow output.
+- [x] Inspect generated environment-variable names from workflow output: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_BRANCH`, `NEON_BRANCH_ID`, `NEON_FUNCTION_HOST_SUFFIX` (names only; values remain secret).
 - [ ] Configure encrypted server-side Vercel environment variables.
 - [ ] Verify pooled and direct Postgres connection strings independently.
 - [ ] Confirm no production secret is present in Git or browser bundles.
@@ -30,7 +30,7 @@ The current application is still a browser-only prototype. Hosting and repositor
 ## Authentication and email
 
 - [ ] Confirm Managed Better Auth tables and actual user ID type.
-- [ ] Replace browser-only OTP with server-managed email OTP.
+- [ ] Replace browser-only OTP with Neon Managed Better Auth email OTP (codes generated and verified by Neon; the frontend only calls the SDK).
 - [ ] Configure Resend SMTP with a verified sender domain and wire the approved `emails/otp-verification.html` template.
 - [ ] Enforce OTP expiry, one-time use, attempt limits, resend cooldown and server-side rate limits.
 - [ ] Verify session refresh, sign-out, recovery and account enumeration protections.
@@ -82,7 +82,7 @@ Production launch is blocked until:
 
 ## Current blockers
 
-- Neon CLI provisioning completed successfully, but application connectivity and auth integration are not verified.
+- Neon CLI provisioning completed successfully and generated environment-variable names have been inspected, but application connectivity and auth integration are not verified.
 - No Neon-specific NUDGE migration has been applied.
 - No production Better Auth or Resend credentials are configured in the app.
 - The current browser-only OTP and localStorage gate remain demo-only.
