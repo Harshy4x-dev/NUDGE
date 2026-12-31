@@ -99,3 +99,4 @@ Production launch is blocked until:
 - No production Better Auth or Resend credentials are configured in the app.
 - The current browser-only OTP and localStorage gate remain demo-only.
 - Real channel messaging, AI gateway and billing are not connected.
+- Latest Vercel status check for the current documentation commit reports a build-rate-limit failure (`upgradeToPro=build-rate-limit`); confirm build capacity or wait for the applicable quota reset before treating new commits as deployed.
