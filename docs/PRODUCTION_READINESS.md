@@ -34,6 +34,9 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Confirm Better Auth Two-Factor plugin withholds the pending session until second-factor verification succeeds.
 - [x] Document self-hosted Better Auth on Neon Postgres as the app auth architecture; Neon Managed Auth remains provisioned but is not the app's authoritative auth system.
 - [x] Document forced 2FA enrollment at user creation, alternate sign-in restrictions and no trusted-device bypass.
+- [x] Identify and document the passwordless sign-in endpoint exposed by Better Auth Email OTP as a potential 2FA bypass.
+- [ ] Verify a supported server-side way to disable/reject Email OTP passwordless sign-in before enabling the Email OTP plugin.
+- [ ] Add integration test proving direct calls to passwordless Email OTP sign-in cannot create a session.
 - [ ] Add Better Auth, `pg`, and Resend dependencies with a synchronized lockfile.
 - [ ] Add server-side Better Auth instance and Vercel auth handler.
 - [ ] Add the Better Auth browser client and connect existing auth UI without visual changes.
