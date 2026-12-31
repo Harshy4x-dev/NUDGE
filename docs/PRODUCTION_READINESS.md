@@ -30,6 +30,7 @@ The current application is still a browser-only prototype. Hosting and repositor
 ## Authentication and email
 
 - [ ] Confirm Managed Better Auth tables and actual user ID type.
+- [x] Approve passwordless email OTP as the NUDGE sign-in model (no password step).
 - [ ] Replace browser-only OTP with Neon Managed Better Auth email OTP (codes generated and verified by Neon; the frontend only calls the SDK).
 - [ ] Configure Resend SMTP with a verified sender domain and wire the approved `emails/otp-verification.html` template.
 - [ ] Enforce OTP expiry, one-time use, attempt limits, resend cooldown and server-side rate limits.
