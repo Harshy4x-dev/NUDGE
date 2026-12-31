@@ -49,6 +49,7 @@ The current application is still a browser-only prototype. Hosting and repositor
 
 ## Tenant data and security
 
+- [x] Draft the Neon tenant, messaging, subscription, credit-ledger and AI-job data model with explicit non-production migration boundaries (`docs/NEON_DATA_MODEL.md`).
 - [ ] Create Neon migrations for workspaces, memberships, subscriptions and credit tables.
 - [ ] Enforce workspace membership checks on every tenant-scoped server request.
 - [ ] Test two independent users in separate workspaces.
