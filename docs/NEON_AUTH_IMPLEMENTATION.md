@@ -46,7 +46,7 @@ The client requires the public Neon database URL without credentials or query pa
 
 ## OTP email delivery and branding
 
-Neon generates, validates, expires, and rate-limits OTPs. NUDGE must not generate or validate OTPs itself.
+Neon generates, validates, expires, and rate-limits OTPs. NUDGE must not generate or validate OTPs itself. For passwordless sign-in, use the `sign-in` OTP type; for email verification use `email-verification`; password-reset OTP uses `forget-password`.
 
 - Neon shared SMTP is suitable only for development/testing.
 - Production should use a dedicated SMTP provider such as Resend, configured in Neon.
@@ -59,6 +59,7 @@ Neon generates, validates, expires, and rate-limits OTPs. NUDGE must not generat
 Do not enable real-user sign-in or invite customers until all of the following are verified:
 
 - Neon Managed Better Auth is enabled and the required email sign-in and email OTP options are configured.
+- Confirm whether sign-up is enabled: successful `sign-in` OTP verification creates an account when sign-up is enabled. When sign-up is disabled, unknown emails receive no code while the request response remains non-enumerating.
 - Production SMTP or the branded email webhook is verified end-to-end.
 - Session creation, refresh, expiry, and sign-out work.
 - OTP expiry, single use, attempt limits, resend cooldown, and provider delivery failure behavior are tested.
