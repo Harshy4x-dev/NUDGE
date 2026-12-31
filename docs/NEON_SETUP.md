@@ -18,31 +18,19 @@ Preserve the existing NUDGE visual design exactly.
 
 Do not create a duplicate Neon project or change these identifiers without a confirmed reason.
 
-## Provisioning handoff
+## Provisioning status
 
-A GitHub Actions workflow has been prepared at `.github/workflows/neon-provision.yml`. It runs the Neon CLI in a clean CI environment and keeps the API key out of the repository.
+- [x] Project-scoped Neon API key was configured in GitHub Actions (secret value remains private).
+- [x] Neon CLI initialized the supplied project and production branch.
+- [x] Neon deployment workflow completed successfully, including config plan, deploy, build and tests.
+- [x] Generated `neon.ts` and `.neon` project configuration was committed.
+- [ ] Inspect the workflow's environment-variable output and confirm exact generated names without exposing values.
+- [ ] Configure the required encrypted server-side environment variables in Vercel and Neon.
+- [ ] Verify actual Postgres connectivity and Managed Better Auth OTP/session lifecycle end-to-end.
 
-The one required owner action is:
+Successful provisioning confirms the CLI deployment workflow ran; it does **not** mean the NUDGE app is connected to Neon or that real authentication is wired into the frontend.
 
-1. In Neon Console, create a **project-scoped API key** for the supplied NUDGE project (preferred over an account-wide key).
-2. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**.
-3. Set the secret name to `NEON_API_KEY` and paste the key as its value. Do not paste the key into a chat, issue, commit or workflow log.
-4. Tell the assistant when the secret is saved. The workflow can then be triggered by a small commit to `ops/neon-provision.trigger`.
-
-The workflow runs:
-
-```bash
-npm i -g neon@latest
-neon init -y --no-agent-setup --org-id org-aged-mode-46346467 --project-id shy-king-67893916 --branch production --services postgres,auth
-neon config plan
-neon deploy
-npm run build
-npm test
-```
-
-It prints environment variable **names only**, removes local `.env` files before committing, and commits generated project configuration only. It does not apply `--update-existing` automatically: if Neon reports a conflict with existing production branch settings, it stops for review rather than silently overriding them.
-
-If the CLI reports a branch/config conflict, review the plan before authorizing any update.
+Successful workflow: https://github.com/Harshy4x-dev/NUDGE/actions/runs/52944222981
 
 ## Vercel configuration
 
@@ -60,6 +48,8 @@ Do not guess or fabricate secret values.
 ## Authentication and email
 
 Neon Managed Better Auth should own OTP creation, expiry, verification, sessions and account security. Remove the browser-generated demo OTP and localStorage sign-in gate before inviting real users.
+
+NUDGE's approved OTP email template is stored at `emails/otp-verification.html`. It uses a `{{logo_url}}` placeholder; configure a reliable hosted logo URL when wiring email delivery.
 
 For Resend SMTP, verify the current provider settings in the Resend and Neon dashboards before configuring:
 - Host: `smtp.resend.com`
@@ -104,10 +94,10 @@ These checks cover the existing static prototype only. After Neon CLI deployment
 
 ## Current status
 
-- Neon target IDs and CLI command recorded.
-- Secure GitHub Actions provisioning workflow prepared; awaiting the project-scoped `NEON_API_KEY` secret.
-- Build/test checks pass in GitHub Actions.
-- Vercel static production deployment is READY.
-- No Neon migration has been applied.
-- Resend credentials and sender-domain verification not yet configured for NUDGE.
+- Neon CLI provisioning workflow completed successfully for the supplied project and production branch.
+- Generated Neon project configuration is committed.
+- Static build and tests passed in the provisioning workflow.
+- Neon application connection, auth/OTP wiring, Vercel environment configuration and end-to-end tests remain incomplete.
+- No Neon-specific NUDGE migration has been applied.
+- Resend credentials and sender-domain verification are not yet configured for NUDGE.
 - Existing Supabase SQL retained as historical reference only.
