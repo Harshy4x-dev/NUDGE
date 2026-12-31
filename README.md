@@ -1,6 +1,6 @@
 # NUDGE
 
-NUDGE is a prototype omnichannel messaging workspace with a shared inbox, AI reply drafting, business-pitch writing, workflow testing, and trust/support controls.
+NUDGE is an omnichannel messaging workspace prototype with a shared inbox, AI reply drafting, business-pitch writing, workflow testing, and trust/support controls.
 
 ## Current state
 
@@ -16,7 +16,7 @@ NUDGE is a prototype omnichannel messaging workspace with a shared inbox, AI rep
 
 The existing design is intentionally retained. New features must fit the current design system rather than replacing its theme, typography, layout, components, or Liquid Glass treatment.
 
-## Important prototype limitations
+## Prototype limitations
 
 - Authentication and OTP checks run in the browser and can be bypassed. The displayed demo code is not email verification.
 - The `localStorage` flag is not a secure session or access-control mechanism.
@@ -27,13 +27,23 @@ The existing design is intentionally retained. New features must fit the current
 
 ## Approved production architecture
 
-The approved stack is now **Neon + Vercel + Resend**.
+The approved stack is **Neon + Vercel + Resend**.
 
-- **Neon Postgres:** primary relational database for workspaces, memberships, subscriptions, credit lots, reservations and the append-only credit ledger.
-- **Neon Managed Better Auth:** authentication and sessions, including email OTP. Auth tables and identity references must be confirmed from the provisioned Neon project before finalizing the application schema.
+- **Neon Postgres:** primary relational database.
+- **Neon Managed Better Auth:** authentication and sessions, including email OTP.
 - **Vercel:** frontend hosting and trusted server-side application functions.
-- **Resend:** production authentication and transactional email delivery through Neon Managed Better Auth custom SMTP or verified auth webhooks.
-- **Database access:** server-side only. The browser must never receive a database connection string or privileged database credential. Workspace membership checks must be enforced in trusted server code and/or carefully designed Postgres RLS policies.
+- **Resend:** production authentication and transactional email delivery.
+
+### Neon project
+
+The user supplied the following target for CLI initialization:
+
+- Organization: `org-aged-mode-46346467`
+- Project: `shy-king-67893916`
+- Branch: `production`
+- Services: `postgres,auth`
+
+The project identifiers are recorded, but CLI initialization/deployment and service connectivity still require verification. Do not treat the project as provisioned merely because IDs were supplied.
 
 ### Database connection policy
 
@@ -46,28 +56,39 @@ The approved stack is now **Neon + Vercel + Resend**.
 
 - `CREDIT_SYSTEM.md` — approved hybrid subscription and usage-credit rules.
 - `docs/PRODUCTION_READINESS.md` — production gates and implementation checklist.
-- `supabase/schema.sql` — historical Supabase-specific draft only. It references Supabase's `auth.users`, `auth.uid()`, roles and RLS conventions; it is **not directly executable on Neon**.
-- `supabase/README.md` — historical Supabase setup notes; superseded by `docs/NEON_SETUP.md`.
+- `docs/NEON_SETUP.md` — exact Neon CLI target and provisioning sequence.
+- `supabase/schema.sql` — historical Supabase-specific draft only. It is **not directly executable on Neon**.
 
-**No NUDGE Neon project has been provisioned yet.** The database schema has not been migrated or applied to Neon. No production credentials, Resend SMTP credentials, real authentication integration, or real channel integrations have been configured. The current browser-only OTP remains demo-only and must not be used for real accounts.
+## Build and test
 
-The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch. The first production deployment completed successfully on 2026-12-31.
+Node.js 22 or later is required. No runtime dependencies are currently required for the static prototype.
 
-- Production deployment: https://nudge-szu3e18l8-abbie10.vercel.app
+```bash
+npm run build
+npm test
+```
+
+These checks validate the static prototype's required files, stylesheet/script references and JavaScript syntax. They do not prove that authentication, Neon, Resend, messaging, AI, or billing is connected.
+
+GitHub Actions runs the same checks on pushes and pull requests to `main`.
+
+## Hosting
+
+The Vercel project is linked to `Harshy4x-dev/NUDGE` and the `main` branch.
+
 - Vercel project: https://vercel.com/abbie10/nudge
+- Latest known production deployment: https://nudge-if1lz609x-abbie10.vercel.app
 
-This confirms the static prototype is hosted; it does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
+A READY static deployment confirms hosting only. It does **not** mean authentication, messaging, AI, billing, or database services are production-connected.
 
 ## Production implementation sequence
 
-1. Provision a dedicated NUDGE Neon project in a suitable European region; do not reuse another product's database.
-2. Enable Neon Managed Better Auth and configure email OTP.
-3. Verify the Better Auth table/identity schema and then create a timestamped Neon migration for NUDGE's workspace and credit tables.
-4. Implement server-side workspace authorization and test cross-tenant isolation before exposing any data.
-5. Implement trusted atomic credit reserve/settle/release operations, idempotency, rollover and expiry.
-6. Configure Resend custom SMTP or signed auth webhooks; verify delivery and OTP expiry/rate limits.
-7. Add subscriptions, payment webhook verification, top-ups and opt-in auto top-up.
-8. Add the AI gateway with tenant knowledge, prompt-injection defenses, output validation and cost metering.
-9. Implement real provider APIs/webhooks with signature verification, idempotency and retries.
-10. Implement safe automation with permissions, dry runs, pause, human escalation and audit.
-11. Add tests, accessibility, security review, backups, monitoring and production deployment.
+1. Complete Neon CLI initialization and deploy the requested Postgres/Auth services.
+2. Verify generated `neon.ts` configuration and service environment-variable names without exposing secret values.
+3. Connect Neon to the Vercel project using encrypted server-side environment variables.
+4. Confirm the Managed Better Auth identity schema before writing NUDGE migrations.
+5. Implement workspace, membership, subscription and credit tables with server-side tenant authorization.
+6. Implement atomic, idempotent credit reservation/settlement/release, rollover and expiry.
+7. Configure Resend SMTP and verify real email OTP delivery and expiry/rate limits.
+8. Add AI gateway, official channel providers, payment webhooks and safe automation.
+9. Complete cross-tenant, auth, billing, webhook, accessibility, security and backup/restore tests before production launch.
