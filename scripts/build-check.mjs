@@ -1,9 +1,10 @@
-import { access, readFile } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const output = path.join(root, "public");
 const required = ["index.html", "auth.html", "auth.js", "app 2.js", "style 2.css"];
 const errors = [];
 
@@ -37,6 +38,11 @@ if (errors.length) {
   process.exit(1);
 }
 
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+for (const file of required) await copyFile(path.join(root, file), path.join(output, file));
+
 console.log("NUDGE static build checks passed.");
 console.log("Verified entry pages, stylesheet references, required assets and JavaScript syntax.");
+console.log("Prepared the Vercel public/ output directory.");
 console.log("Note: this validates the static prototype only; it does not certify backend or production readiness.");
