@@ -39,3 +39,11 @@ test("workspace authorization contract requires server-side tenant isolation", a
   const contract = await read("docs/SESSION_AUTHORIZATION_CONTRACT.md");
   for (const value of ["A valid Better Auth session proves identity only", "workspace-scoped database predicates", "forged workspace_id, user_id, role, owner_id or created_by", "removed member's existing session immediately loses access", "background job fails closed", "No production launch is permitted based solely on this document"]) assert.ok(contract.toLowerCase().includes(value.toLowerCase()));
 });
+
+test("workspace authorization checks the server session instead of localStorage", async () => {
+  const app = await read("app 2.js");
+  assert.ok(app.includes('fetch("/api/auth/get-session"'));
+  assert.ok(app.includes('credentials:"include"'));
+  assert.ok(app.includes('if(!nudgeSession?.user)location.replace("auth.html")'));
+  assert.doesNotMatch(app.slice(0, 500), /location\.hash.*localStorage\.nudge/);
+});
