@@ -20,7 +20,7 @@ test("OAuth state is signed, scoped to a workspace and time-limited", () => {
 });
 
 test("OAuth state rejects incomplete payloads and weak secrets", () => {
-  assert.throws(() => createOAuthState({ userId: "u", provider: "x", workspaceId: "w" }, secret), /nonce/);
+  assert.throws(() => createOAuthState({ workspaceId: "w", provider: "x" }, secret), /userId/);
   assert.throws(() => createOAuthState({ userId: "u", workspaceId: "w", provider: "x" }, "short"), /32 bytes/);
   assert.throws(() => verifyOAuthState("bad", secret), /Invalid OAuth state/);
 });
