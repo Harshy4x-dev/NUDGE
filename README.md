@@ -21,7 +21,7 @@ The existing design is intentionally retained. New features must fit the current
 
 ## Omnichannel customer acquisition & sales autopilot
 
-NUDGE's planned Sales Autopilot is a paid, multi-tenant capability for every eligible customer—not a PAXORA-only feature and not a WhatsApp-only tool. Customers connect eligible social, messaging, SMS and email accounts through official OAuth, embedded onboarding, bot installation or authorized providers. See `docs/PAXORA_CUSTOMER_ACQUISITION.md` for the approved scope, connector catalogue, account-linking security, platform limitations, consent rules and delivery sequence. PAXORA is the first internal pilot only. This is a product specification; it does not mean any external channel is connected or outbound messaging is live.
+NUDGE's planned Sales Autopilot is a paid, multi-tenant capability for every eligible customer—not a PAXORA-only feature and not a WhatsApp-only tool. Customers connect eligible social, messaging, SMS and email accounts through official OAuth, embedded onboarding, bot installation or authorized providers. See `docs/OMNICHANNEL_SALES_AUTOPILOT.md` for the approved scope, connector catalogue, account-linking security, platform limitations, consent rules and delivery sequence. PAXORA is the first internal pilot only. This is a product specification; it does not mean any external channel is connected or outbound messaging is live.
 
 ## Prototype limitations
 
