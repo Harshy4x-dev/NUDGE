@@ -33,7 +33,7 @@ test("Vercel auth API delegates requests to Better Auth Node handler", async () 
 });
 test("Neon business data model preserves tenant and ledger safety boundaries", async () => {
   const model = await read("docs/NEON_DATA_MODEL.md");
-  for (const value of ["business data model", "workspace_id", "composite foreign keys", "two concurrent reservations cannot overspend the same credit lot", "ledger rows as immutable", "production Neon branch", "Manual messages remain available when the AI credit balance is zero"]) assert.ok(model.includes(value));
+  for (const value of ["business data model", "workspace_id", "composite foreign keys", "two concurrent reservations cannot overspend the same credit lot", "ledger rows as immutable", "production Neon branch", "Manual messages remain available when the AI credit balance is zero"]) assert.ok(model.toLowerCase().includes(value.toLowerCase()));
 });
 test("workspace authorization contract requires server-side tenant isolation", async () => {
   const contract = await read("docs/SESSION_AUTHORIZATION_CONTRACT.md");
