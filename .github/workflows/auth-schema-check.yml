@@ -1,0 +1,53 @@
+name: NUDGE auth schema smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/auth.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/auth-schema-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  migrate-isolated-branch:
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Create expiring non-production Neon branch
+        shell: bash
+        run: |
+          BRANCH="nudge-auth-check-${GITHUB_RUN_ID}"
+          EXPIRES_AT="$(date -u -d '+7 days' '+%Y-%m-%dT%H:%M:%SZ')"
+          npx --yes neonctl branches create \
+            --project-id shy-king-67893916 \
+            --name "$BRANCH" \
+            --parent production \
+            --expires-at "$EXPIRES_AT" \
+            --no-secrets
+          DATABASE_URL="$(npx --yes neonctl connection-string "$BRANCH" \
+            --project-id shy-king-67893916 --ssl require)"
+          echo "::add-mask::$DATABASE_URL"
+          echo "DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
+          echo "Created isolated branch: $BRANCH (expires in 7 days)"
+      - name: Apply Better Auth schema to isolated branch
+        env:
+          BETTER_AUTH_URL: https://nudge-abbie10.vercel.app
+          RESEND_API_KEY: re_test_schema_only
+          RESEND_FROM_EMAIL: schema-check@example.com
+        run: |
+          export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          npx --yes auth@latest migrate --config ./lib/auth.js --yes
