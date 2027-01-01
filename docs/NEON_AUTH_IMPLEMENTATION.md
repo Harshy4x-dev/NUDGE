@@ -2,9 +2,9 @@
 
 ## Current state
 
-NUDGE is still a static HTML/CSS/JavaScript prototype. Its current `auth.js` generates OTP values in the browser, displays the code to the user, and stores a demo sign-in flag in localStorage. This is not production authentication and must not be used for real accounts.
+NUDGE's workspace data and messaging are still a front-end demo. The auth UI now calls a server-side Better Auth endpoint; browser-generated OTP display and the localStorage authentication gate have been removed. The server auth code is not production-enabled until credentials, verification/reset flows and end-to-end tests are complete.
 
-Neon Postgres and Neon Managed Auth have been provisioned, but the app has not been connected to a real authentication service. The selected application architecture is self-hosted Better Auth on the existing Neon Postgres database. Neon Managed Auth is not the authoritative identity provider for NUDGE.
+Neon Postgres and Neon Managed Auth have been provisioned. Better Auth server code is present, and its schema migration passed on an isolated expiring Neon test branch. Production database credentials are not configured in Vercel, so live authentication is not yet connected. The selected application architecture is self-hosted Better Auth on Neon Postgres; Neon Managed Auth is not the authoritative identity provider for NUDGE.
 
 ## Approved sign-in model
 
@@ -21,14 +21,14 @@ The Better Auth Two-Factor plugin explicitly discards the pending session and cl
 ## Architecture
 
 - **Auth:** self-hosted Better Auth with the official Two-Factor plugin.
-- **Database:** existing Neon Postgres, using the pooled runtime connection.
+- **Database:** existing Neon Postgres, using the pooled runtime connection through `pg.Pool` and Kysely's `PostgresDialect`.
 - **Schema isolation:** Better Auth tables belong in a dedicated `nudge_auth` schema, separate from Neon Managed Auth's `neon_auth` schema and future NUDGE business tables.
 - **Hosting:** Vercel Node.js Functions for the Better Auth catch-all endpoint.
 - **Email:** Resend called only from the server-side Two-Factor `otpOptions.sendOTP` callback.
 - **Browser:** Better Auth client with `twoFactorClient`; no database credentials, Resend keys or Better Auth secret.
 - **Sessions:** secure, HTTP-only, same-site cookies; no localStorage authentication flag.
 
-Better Auth's PostgreSQL adapter supports a direct `pg.Pool` connection and a non-default `database.schemaName`. Its CLI can create the dedicated schema and plugin tables. Do not run that migration against production until the generated SQL/schema has been reviewed.
+The implementation uses `database: { type: "postgres", dialect: new PostgresDialect({ pool }), schemaName: "nudge_auth" }`. The Better Auth CLI successfully applied the generated schema to an isolated, expiring Neon branch. Do not run that migration against production until the generated schema has been reviewed and explicit release approval is given.
 
 ## Enforce 2FA for every account
 
@@ -51,7 +51,7 @@ Better Auth's Email OTP plugin can deliver OTPs for email verification and passw
 - Before enabling the plugin, verify the installed Better Auth version's supported way to disable or reject its passwordless sign-in endpoint at the server boundary. Do not rely on hiding the UI button or omitting the client method.
 - If that endpoint cannot be reliably disabled, do not enable the Email OTP plugin. Implement verification/reset through a separately reviewed server-side flow that cannot create a passwordless session.
 - Add integration tests that call the passwordless email-OTP sign-in endpoint directly and prove it cannot authenticate an account, including an already-registered account.
-- Email verification must mark the email verified without creating a session. Password reset must require a valid, expiring, single-use code and must not sign the user in automatically.
+- Email verification must mark the email verified without creating a session. Password reset must require a valid, expiring, single-use code and must not sign the user in automatically. Neither flow is implemented yet; production sign-up/sign-in remains blocked.
 - Keep the Two-Factor plugin's login OTP separate from verification/reset OTP purposes. Never reuse one code across purposes.
 
 ## OTP and email controls
@@ -67,11 +67,11 @@ Better Auth's Email OTP plugin can deliver OTPs for email verification and passw
 
 ## Required application changes
 
-1. Add the official Better Auth, `pg`, and Resend dependencies; update and commit the npm lockfile in the same change.
-2. Add a server-only Better Auth instance with PostgreSQL, `schemaName: "nudge_auth"`, email/password, email verification and Two-Factor OTP.
-3. Add a Vercel Node.js catch-all endpoint using Better Auth's documented Node handler.
-4. Add a browser auth client with `twoFactorClient` and connect it to the existing auth page without changing its visual design.
-5. Replace demo OTP generation, code display, fake password reset, and localStorage sign-in claims with real Better Auth calls.
+1. [x] Add Better Auth, `pg`, Resend, Kysely and Vite dependencies; CI synchronizes the npm lockfile.
+2. [x] Add the server-only Better Auth instance with PostgreSQL, `schemaName: "nudge_auth"`, email/password and Two-Factor OTP. Separate email verification is still pending.
+3. [x] Add a Vercel Node.js catch-all endpoint using Better Auth's Node handler.
+4. [x] Add a browser auth client with `twoFactorClient` and connect it to the existing auth page without changing its visual design.
+5. [x] Replace browser OTP generation/code display and localStorage sign-in claims with Better Auth server calls. Password reset remains disabled in the UI.
 6. Add server-side session checks and authorization for workspace membership and all tenant-scoped operations.
 7. Add tests for password rejection, OTP delivery, wrong/expired/reused OTPs, attempt limits, resend limits, session withholding before OTP, session creation after OTP, email verification, password reset, sign-out, and tenant isolation.
 8. Add a CI dependency install step and build/test checks for both browser assets and server functions.
@@ -93,7 +93,7 @@ Never prefix these secrets with `VITE_`, expose them to the browser, or commit r
 Do not enable real-user sign-in or invite customers until all of the following are verified:
 
 - The dedicated auth schema and exact Better Auth plugin schema are reviewed.
-- The app connects to Neon using server-only credentials.
+- [ ] The production app connects to Neon using server-only credentials (test-branch migration only is verified).
 - Migrations are applied to a non-production branch first and verified.
 - Every account has 2FA enabled at creation; no user can turn it off.
 - Password verification alone never creates a session.
