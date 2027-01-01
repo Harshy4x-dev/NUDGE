@@ -19,9 +19,9 @@ NUDGE is an omnichannel messaging workspace prototype with a shared inbox, AI re
 
 The existing design is intentionally retained. New features must fit the current design system rather than replacing its theme, typography, layout, components, or Liquid Glass treatment.
 
-## PAXORA customer acquisition
+## Omnichannel customer acquisition & sales autopilot
 
-NUDGE is the planned home for PAXORA's prospect research, lead qualification, personalized pitches, WhatsApp Business integration, unified sales inbox and compliant autopilot. See `docs/PAXORA_CUSTOMER_ACQUISITION.md` for the approved scope, architecture, autonomy boundaries, WhatsApp policy gates and delivery sequence. This is a product specification; it does not mean WhatsApp is connected or outbound messaging is live.
+NUDGE's planned Sales Autopilot is a paid, multi-tenant capability for every eligible customer—not a PAXORA-only feature and not a WhatsApp-only tool. Customers connect eligible social, messaging, SMS and email accounts through official OAuth, embedded onboarding, bot installation or authorized providers. See `docs/PAXORA_CUSTOMER_ACQUISITION.md` for the approved scope, connector catalogue, account-linking security, platform limitations, consent rules and delivery sequence. PAXORA is the first internal pilot only. This is a product specification; it does not mean any external channel is connected or outbound messaging is live.
 
 ## Prototype limitations
 
