@@ -4,14 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-check.mjs",
+    "build": "vite build && node scripts/build-check.mjs",
     "test": "node --test"
   },
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "dependencies": {
     "@neon/config": "^1.20.2",
-    "@neon/env": "^2.2.3"
-  }
+    "@neon/env": "^2.2.3",
+    "better-auth": "^1.7.32",
+    "pg": "^8.23.1",
+    "resend": "^6.51.3"
+  },
+  "devDependencies": { "vite": "^8.4.6" }
 }
