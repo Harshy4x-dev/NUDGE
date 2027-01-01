@@ -26,7 +26,7 @@ test("approved authentication server enforces a fresh email OTP on credential si
 test("server authentication requires server-only credentials and isolates its schema", async () => {
   const auth = await read("lib/auth.js");
   for (const key of ["DATABASE_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "RESEND_API_KEY", "RESEND_FROM_EMAIL"]) assert.ok(auth.includes(key));
-  assert.ok(auth.includes('schemaName: "nudge_auth"')); assert.ok(auth.includes("useSecureCookies"));
+  assert.ok(auth.includes('schemaName: "nudge_auth"')); assert.ok(auth.includes("PostgresDialect")); assert.ok(auth.includes("dialect: new PostgresDialect({ pool })")); assert.ok(auth.includes("useSecureCookies"));
 });
 test("Vercel auth API delegates requests to Better Auth Node handler", async () => {
   const route = await read("api/auth/[...all].js"); assert.ok(route.includes("toNodeHandler(auth)"));
