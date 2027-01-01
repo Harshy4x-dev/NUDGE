@@ -3,8 +3,9 @@
 Status: approved product direction; implementation pending
 Feature audience: any eligible paying NUDGE workspace
 First internal pilot: PAXORA
-Primary messaging integration: official WhatsApp Business Platform (Cloud API)
-Other channels: supported only through official APIs or authorized providers and subject to each channel's policies.
+Primary product model: provider-neutral omnichannel connection hub
+Channel coverage: social networks, business messaging, chat, SMS/RCS where supported, and email
+Connection method: official OAuth, embedded onboarding, bot authorization, or authorized provider linking; never collect social passwords
 
 ## Product decision
 
@@ -38,6 +39,63 @@ The feature combines prospect research, lead qualification, personalized outreac
 10. **Send and converse:** deliver only through eligible connected channels. Receive replies in NUDGE's unified inbox, classify intent, answer routine factual questions from approved knowledge and qualify needs.
 11. **Follow up:** schedule only when the recipient has requested it or channel rules and applicable law otherwise permit it. Stop on opt-out, objection or negative response.
 12. **Track results:** manage the sales pipeline from discovered and researched through qualified, eligible, contacted, replied, interested, meeting, proposal, won, lost or suppressed. Report outcomes and attributable usage/costs.
+
+## Omnichannel account connections
+
+NUDGE must be designed around a provider-neutral channel adapter system. WhatsApp is one connector among many, not the product's centre of gravity. A customer connects each account once through that provider's official authorization flow, selects the pages/inboxes/numbers they control, reviews the requested permissions, and can later reconnect, revoke or disconnect it from NUDGE Settings.
+
+### Target channel catalogue
+
+Build the connector framework so providers can be added without redesigning the inbox or sales workflow. Prioritize these categories and providers:
+
+| Category | Providers to support / evaluate | Connection and capability notes |
+|---|---|---|
+| Social DMs | Instagram, Facebook Messenger, TikTok, X, LinkedIn | OAuth/business authorization where offered. Permissions, page/account type, app review and messaging windows vary. Some APIs are restricted to approved business use cases. |
+| Business messaging | WhatsApp Business, Telegram | WhatsApp Business Platform or approved BSP; Telegram Bot API/bot authorization. Do not automate consumer WhatsApp Web sessions. |
+| Community and team chat | Discord, Slack | OAuth or bot installation with explicit workspace/channel scopes; respect server/workspace admin permissions. |
+| SMS and phone messaging | SMS, MMS, RCS through providers such as Twilio, Telnyx or other approved regional gateways | Provider account linking/API credentials via secure server-side setup; sender registration, country coverage, opt-out and telecom rules apply. |
+| Email | Gmail / Google Workspace, Outlook / Microsoft 365, other providers through approved OAuth or standards-based integrations | OAuth first; least-privilege mailbox scopes; support send/read capabilities only where granted. |
+| Additional regional messengers | LINE, Viber, WeChat and other providers where official business APIs and eligible access exist | Add only after API, geography, account eligibility and policy review. |
+
+This is a target integration catalogue, not a claim that every provider is already connected or that every API grants identical capabilities. The product must show a per-provider capability matrix: connect, receive, reply, initiate, media, templates, reactions, read/delivery status, webhook support, geographic availability and any approval requirement.
+
+### Account-linking experience
+
+- Provide a **Connect account** directory grouped by Social, Messaging, SMS and Email.
+- Start the provider's official OAuth/embedded onboarding or bot installation flow. The customer signs in on the provider's own trusted authorization page, not in a NUDGE password form.
+- Show the exact requested scopes and why NUDGE needs them before redirecting.
+- Let the customer choose the business page, professional account, workspace, bot, phone number or mailbox to connect when the provider supports selection.
+- Store access and refresh tokens encrypted server-side; never expose them to browser JavaScript, logs, analytics or AI prompts.
+- Persist granted scopes, provider account ID, account type, connected workspace, token expiry/health and capability flags.
+- Support token refresh, reconnect, permission-change detection, webhook verification, disconnect and revocation. On disconnect/revocation, stop queued sends immediately and preserve auditable history according to retention policy.
+- Never ask users to paste personal passwords, session cookies, QR-session exports or browser storage into NUDGE. For providers without OAuth, use a documented secure provider credential flow only when permitted; clearly explain the security implications.
+- A linked account does not automatically authorize every action. Enforce the exact scopes, account type, channel rules, user role, customer consent and platform approval for each operation.
+
+### Provider adapter contract
+
+Each connector should implement a consistent server-side interface for:
+- authorization URL / embedded onboarding, callback validation and state/PKCE protection where applicable;
+- account discovery and selection, granted-scope inspection and connection health;
+- inbound webhook verification, normalization and idempotent event ingestion;
+- message composition validation, media/template handling and outbound delivery where allowed;
+- provider rate limits, messaging windows, error normalization, retry/backoff and delivery receipts;
+- token refresh/revocation, disconnect and audit events.
+
+Normalize provider events into a shared conversation model while retaining the original provider IDs and metadata. Do not pretend all providers support the same features. Unsupported actions must be disabled with a clear explanation, not silently emulated through scraping or browser automation.
+
+### Platform-specific constraints
+
+- **Instagram / Facebook Messenger:** use Meta's official APIs and eligible professional/page accounts. Respect app review, permissions, messaging windows, recipient interaction requirements and current platform policies.
+- **TikTok, LinkedIn and X:** treat messaging access as restricted and subject to current API products, approved scopes, account eligibility and commercial access. Do not promise general-purpose DM automation until the exact use case is approved.
+- **Telegram:** use authorized bots and Bot API capabilities; a bot cannot initiate a private conversation until the user has started or otherwise authorized the interaction.
+- **Discord / Slack:** use bot/app installation and workspace scopes; respect server or workspace administrator controls and channel membership.
+- **SMS / MMS / RCS:** route through approved messaging providers, apply sender registration and country-specific telecom rules, and maintain consent and STOP/opt-out suppression.
+- **Email:** use OAuth and least-privilege scopes; honor unsubscribe requirements, sender reputation and applicable anti-spam laws.
+- **iMessage:** do not promise direct personal iMessage inbox integration. Apple does not provide a general public API for third-party apps to read and automate a user's personal iMessage conversations. Offer only legitimate supported alternatives if/when available; never use private APIs, device scraping or deceptive workarounds.
+
+### Cross-channel conversation identity
+
+A person may contact a business through several channels. Keep identities channel-specific by default and only merge them into one contact when the workspace has a reliable matching basis and lawful grounds. Do not infer that two handles, phone numbers or email addresses belong to the same person. Record the source and confidence of any manual or verified merge. Consent is channel- and purpose-specific; permission on one channel must never be reused as permission on another.
 
 ## WhatsApp integration requirements
 
@@ -114,3 +172,14 @@ All records must be workspace-scoped. Enforce tenant authorization and entitleme
 ## Current constraints
 
 NUDGE is still a prototype and its README records that external messaging is not connected. This document is a product specification, not a claim that WhatsApp is connected or outbound messaging is live. Current approved NUDGE production stack is Neon Postgres, Vercel, Better Auth and Resend. Preserve that stack and the current UI. Do not substitute Supabase or change the existing architecture as part of this feature.
+
+
+## Product-wide omnichannel requirements
+
+- The shared inbox, prospect record, campaign, automation rules and analytics must work across every connected provider through normalized channel adapters.
+- A workspace can connect multiple accounts per provider where supported, with independent permissions, limits, health and disconnect controls.
+- Customers choose the preferred channel per campaign/contact; NUDGE must not silently switch channels to bypass a block, opt-out, missing consent or provider restriction.
+- Maintain separate consent/suppression state for each channel and communication purpose. A global opt-out can suppress more broadly, but a channel-specific opt-out must at minimum stop that channel immediately.
+- Keep a per-provider capability and availability registry so the UI reflects what that exact account and granted scope can do.
+- Connector availability, external fees, country restrictions and approval status must be visible before activation. Never describe a planned connector as live.
+- Add provider-specific contract tests and webhook fixtures; test expired/revoked tokens, insufficient scopes, duplicate/out-of-order events, rate limits, opt-outs, failed delivery and account disconnection.
