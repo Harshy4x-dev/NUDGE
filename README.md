@@ -4,13 +4,16 @@ NUDGE is an omnichannel messaging workspace prototype with a shared inbox, AI re
 
 ## Current state
 
-**Prototype only — not production-ready.** The current application is a browser-only demo. It stores workspace state in `localStorage`, uses seeded sample conversations, and does not deliver messages to external channels.
+**Prototype only — not production-ready.** The workspace still uses seeded sample conversations and local demo state, and does not deliver messages to external channels. The authentication UI now calls a server-side Better Auth endpoint, but production credentials and end-to-end auth verification are still missing.
 
 ### Existing app files
 
 - `index.html` — main workspace entry point
-- `auth.html` — prototype sign-in and OTP screens
-- `auth.js` — browser-only demo authentication flow
+- `auth.html` — existing sign-in page, now connected to the Better Auth client
+- `src/auth-entry.js` — Better Auth browser client and password + OTP flow
+- `lib/auth.js` — server-side Better Auth, Neon PostgreSQL and Resend configuration
+- `api/auth/[...all].js` — Vercel Node.js authentication handler
+- `vite.config.js` — bundles the existing multi-page UI without redesign
 - `style 2.css` — existing visual system; preserve as the design source of truth
 - `app 2.js` — prototype workspace interactions
 
@@ -18,8 +21,8 @@ The existing design is intentionally retained. New features must fit the current
 
 ## Prototype limitations
 
-- Authentication and OTP checks run in the browser and can be bypassed. The displayed demo code is not email verification.
-- The `localStorage` flag is not a secure session or access-control mechanism.
+- Server-side Better Auth code and the login OTP client are implemented, but production Neon/Resend credentials are not configured and no live sign-in has been verified.
+- Separate email verification and password-reset OTP flows are not implemented yet; sign-up must not be opened to real customers.
 - Conversations, contacts, notes, campaign drafts, analytics, and feedback are local demo data.
 - Channel integrations are not connected. No WhatsApp, Instagram, Messenger, Telegram, SMS, email, or iMessage messages are actually sent.
 - AI relies on an optional browser-provided sample integration. A production AI provider must be called from a trusted server; provider credentials must never be shipped to the browser.
@@ -56,9 +59,11 @@ The user supplied this exact target:
 - Branch: `production`
 - Services: `postgres,auth`
 
-**Provisioning workflow completed successfully** in GitHub Actions, initializing and deploying the supplied target and committing generated Neon project configuration. This does not confirm that NUDGE's app code is connected to Neon or that production authentication is integrated.
+**Provisioning workflow completed successfully** in GitHub Actions, initializing and deploying the supplied target and committing generated Neon project configuration. A later auth-schema smoke test successfully migrated Better Auth tables to an isolated, expiring non-production branch. This does not confirm production Neon connectivity or live user authentication.
 
-Successful workflow: https://github.com/Harshy4x-dev/NUDGE/actions/runs/52944222981
+Provisioning workflow: https://github.com/Harshy4x-dev/NUDGE/actions/runs/52944222981
+
+Auth schema smoke test: a separate temporary Neon branch migration passed. The production Neon branch was not modified.
 
 ### Database connection policy
 
