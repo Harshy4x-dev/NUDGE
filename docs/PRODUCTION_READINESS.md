@@ -26,7 +26,7 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [ ] Verify pooled and direct Postgres connection strings independently.
 - [ ] Confirm no production secret is present in Git or browser bundles.
 - [ ] Verify app-level Postgres connectivity.
-- [ ] Review and create the dedicated `nudge_auth` schema on a non-production branch.
+- [x] Generate and apply the Better Auth schema to an isolated, expiring Neon non-production branch (schema smoke test passed; branch expires after 7 days).
 
 ## Authentication and email
 
@@ -37,15 +37,15 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Identify and document the passwordless sign-in endpoint exposed by Better Auth Email OTP as a potential 2FA bypass.
 - [ ] Verify a supported server-side way to disable/reject Email OTP passwordless sign-in before enabling the Email OTP plugin.
 - [ ] Add integration test proving direct calls to passwordless Email OTP sign-in cannot create a session.
-- [ ] Add Better Auth, `pg`, and Resend dependencies with a synchronized lockfile.
-- [ ] Add server-side Better Auth instance and Vercel auth handler.
-- [ ] Add the Better Auth browser client and connect existing auth UI without visual changes.
+- [x] Add Better Auth, `pg`, Resend, Kysely and Vite dependencies; CI synchronized the npm lockfile.
+- [x] Add server-side Better Auth instance with isolated PostgreSQL schema configuration and Vercel Node auth handler (schema migration smoke-tested).
+- [x] Add the Better Auth browser client and connect existing auth UI without visual changes.
 - [ ] Verify every new user has OTP 2FA enabled and cannot disable it.
 - [ ] Verify password sign-in withholds the authenticated session until OTP succeeds.
 - [ ] Verify OTP expiry, single use, attempt limits, resend cooldown and server-side rate limits.
 - [ ] Configure Resend sender domain and connect `emails/otp-verification.html`.
 - [ ] Verify email verification, password reset, session refresh, sign-out and revocation.
-- [ ] Remove demo code display and localStorage authentication gate before real users are invited.
+- [x] Remove browser-generated OTP display and replace the localStorage authentication gate with a server-session check. Demo workspace data and simulated messaging remain.
 
 ## Tenant data and security
 
@@ -97,8 +97,8 @@ Production launch is blocked until:
 
 - Neon CLI provisioning completed successfully and generated environment-variable names have been inspected, but application connectivity is not verified.
 - Neon Managed Auth is provisioned but is not selected as NUDGE's authoritative auth system; self-hosted Better Auth with its Two-Factor plugin is the documented implementation direction.
-- No NUDGE-specific application or auth migration has been applied.
-- No production Better Auth or Resend credentials are configured in the app.
-- The current browser-only OTP and localStorage gate remain demo-only.
+- Better Auth schema migration succeeded on an isolated expiring Neon test branch; no production auth migration has been applied.
+- Production Better Auth/Neon/Resend environment variables are not configured in Vercel (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`).
+- The auth UI now calls the Better Auth server, but live sign-in remains blocked until production credentials, email verification/reset flows and end-to-end tests are complete. Workspace content and messaging remain demo-only.
 - Real channel messaging, AI gateway and billing are not connected.
-- Latest Vercel status check for the current documentation commit reports a build-rate-limit failure (`upgradeToPro=build-rate-limit`); confirm build capacity or wait for the applicable quota reset before treating new commits as deployed.
+- Latest Vercel deployment for the current auth implementation reached `READY`; this confirms hosting/build only, not live database connectivity or authenticated user flows.
