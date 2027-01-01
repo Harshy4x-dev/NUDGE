@@ -183,3 +183,8 @@ NUDGE is still a prototype and its README records that external messaging is not
 - Keep a per-provider capability and availability registry so the UI reflects what that exact account and granted scope can do.
 - Connector availability, external fees, country restrictions and approval status must be visible before activation. Never describe a planned connector as live.
 - Add provider-specific contract tests and webhook fixtures; test expired/revoked tokens, insufficient scopes, duplicate/out-of-order events, rate limits, opt-outs, failed delivery and account disconnection.
+
+
+## Implementation tracking
+
+See [CHANNEL_CONNECTOR_IMPLEMENTATION.md](./CHANNEL_CONNECTOR_IMPLEMENTATION.md) for the current code status, workspace and OAuth security prerequisites, proposed persistence model, provider rollout order, API contract and release gates. The Connected Accounts directory and security primitives are groundwork only; no live provider connection is claimed.
