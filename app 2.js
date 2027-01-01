@@ -1,4 +1,9 @@
-try{if(location.hash!='#in'&&!JSON.parse(localStorage.nudge||'{}').v2)location.replace('auth.html')}catch(e){location.replace('auth.html')}
+let nudgeSession=null;
+try {
+  const response=await fetch("/api/auth/get-session",{credentials:"include",headers:{accept:"application/json"}});
+  if(response.ok)nudgeSession=await response.json();
+} catch {}
+if(!nudgeSession?.user)location.replace("auth.html");
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chat=(id,name,ch,label,pri,text)=>({id,name,ch,label,pri,unread:true,arch:false,who:'',notes:[],msgs:[{me:false,t:text}]});
 const seed=()=>({mode:'AI assistant',paused:false,notices:[],limited:false,welcomed:false,appeal:'',camps:[],cq:'',sel:1,open:false,tab:'Unified inbox',draft:'',filter:'All',q:'',info:'',pitch:'',ai:0,sent:0,log:[],runs:[],key:'price',tpl:'Thanks for your message. A team member will reply shortly.',
