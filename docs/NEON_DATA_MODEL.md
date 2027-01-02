@@ -1,6 +1,6 @@
 # NUDGE Neon business data model
 
-**Status:** Architecture proposal for review and implementation planning. This is not an executable migration and does not authorize any production database changes.
+**Status:** Architecture baseline plus a review-gated implementation draft. `db/migrations/001_workspace_channels.sql` now contains the first combined business-schema migration for tenancy, messaging, channels, subscriptions, credits, AI jobs and automation. It must pass the isolated Neon schema workflow and manual review before any production use. This file does not authorize production database changes.
 
 ## Database boundaries
 
@@ -102,6 +102,10 @@ Review query plans with representative data before launch. Expected index famili
 - Webhook inbox: unique `(provider, provider_event_id)` plus pending-processing index.
 
 Retention, deletion, export and legal-hold rules must be defined for message content, audit events, provider webhook payloads and AI usage metadata before real customer data is onboarded.
+
+## Current implementation boundary
+
+The migration file is source-controlled but has not been applied to production. The workspace list/create API and session/membership helpers are also present, but they remain fail-closed until verified-email and fresh-2FA account flows are production-ready. The schema smoke-test workflow creates an expiring non-production Neon branch, generates the Better Auth schema there, applies the business migration, and verifies required tables. It does not change the production branch.
 
 ## Migration sequence
 
