@@ -94,3 +94,14 @@ test("workspace invitations are role-checked, hashed, expiring and bound to the 
   assert.ok(page.includes("/api/workspaces/invitations/accept"));
   assert.doesNotMatch(create + accept, /console\.(log|error).*token/);
 });
+
+test("workspace member APIs enforce owner/admin role boundaries and prevent owner removal", async () => {
+  const route = await read("api/workspaces/members/index.js");
+  assert.ok(route.includes('["GET", "PATCH", "DELETE"]'));
+  assert.ok(route.includes('membership.role !== "owner"'));
+  assert.ok(route.includes('role <> \'owner\''));
+  assert.ok(route.includes('target.rows[0].role === "owner"'));
+  assert.ok(route.includes("workspace.member.role_changed"));
+  assert.ok(route.includes("workspace.member.removed"));
+  assert.doesNotMatch(route, /req\.body\.role\s*===\s*"owner"/);
+});
