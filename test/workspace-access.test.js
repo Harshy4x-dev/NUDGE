@@ -122,3 +122,18 @@ test("workspace management UI uses authenticated server APIs rather than browser
   assert.ok(app.includes("/api/workspaces/members?workspaceId="));
   assert.doesNotMatch(app, /localStorage|workspaceId\s*=\s*form/);
 });
+
+test("cookie-authenticated workspace mutations require the configured same origin", async () => {
+  const access = await read("lib/workspace-access.js");
+  assert.ok(access.includes("export function requireSameOrigin"));
+  assert.ok(access.includes("new URL(origin).origin === new URL(process.env.BETTER_AUTH_URL).origin"));
+  for (const path of [
+    "api/workspaces/index.js",
+    "api/workspaces/invitations/index.js",
+    "api/workspaces/invitations/accept.js",
+    "api/workspaces/members/index.js",
+  ]) {
+    const route = await read(path);
+    assert.ok(route.includes("requireSameOrigin(req)"), `${path} is missing same-origin enforcement`);
+  }
+});
