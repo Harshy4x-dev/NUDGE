@@ -1,5 +1,5 @@
 import { pool } from "../../lib/auth.js";
-import { jsonBody, requireVerifiedUser } from "../../lib/workspace-access.js";
+import { jsonBody, requireSameOrigin, requireVerifiedUser } from "../../lib/workspace-access.js";
 import { randomBytes } from "node:crypto";
 
 function reply(res, status, payload) { return res.status(status).json(payload); }
@@ -10,6 +10,7 @@ export default async function handler(req, res) {
     return reply(res, 405, { error: "method_not_allowed" });
   }
   try {
+    if (req.method === "POST" && !requireSameOrigin(req)) return reply(res, 403, { error: "same_origin_required" });
     const user = await requireVerifiedUser(req, res);
     if (!user) return;
     if (req.method === "GET") {
