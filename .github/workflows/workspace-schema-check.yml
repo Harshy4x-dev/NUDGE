@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "db/migrations/**"
+      - "db/tests/**"
       - "lib/auth.js"
       - "package.json"
       - "package-lock.json"
@@ -59,6 +60,8 @@ jobs:
           npx --yes auth@latest migrate --config ./lib/auth.js --yes
       - name: Apply workspace and channel migration on isolated branch
         run: psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --file db/migrations/001_workspace_channels.sql
+      - name: Exercise cross-tenant constraints and append-only protections
+        run: psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --file db/tests/001_workspace_constraints.sql
       - name: Verify required tenant tables and auth foreign key
         run: |
           TABLE_COUNT="$(psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --tuples-only --no-align --command "
