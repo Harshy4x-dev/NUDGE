@@ -1,5 +1,5 @@
 import { pool } from "../../../lib/auth.js";
-import { jsonBody, requireVerifiedUser, requireWorkspaceRole, validWorkspaceId } from "../../../lib/workspace-access.js";
+import { jsonBody, requireSameOrigin, requireVerifiedUser, requireWorkspaceRole, validWorkspaceId } from "../../../lib/workspace-access.js";
 
 const reply = (res, status, body) => res.status(status).json(body);
 
@@ -9,6 +9,7 @@ export default async function handler(req, res) {
     return reply(res, 405, { error: "method_not_allowed" });
   }
   try {
+    if (req.method !== "GET" && !requireSameOrigin(req)) return reply(res, 403, { error: "same_origin_required" });
     const actor = await requireVerifiedUser(req, res);
     if (!actor) return;
     const body = req.method === "GET" ? null : jsonBody(req);
