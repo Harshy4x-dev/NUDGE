@@ -29,6 +29,7 @@ test("workspace migration creates tenant, membership and security records withou
     'CREATE TABLE IF NOT EXISTS public.automation_rules',
     'CREATE TABLE IF NOT EXISTS public.automation_runs',
     'CREATE TABLE IF NOT EXISTS public.payment_events',
+    'workspace_invitations_one_pending_per_email_idx',
     'workspace_audit_events_append_only',
     'credit_ledger_entries_append_only',
     'nudge_reject_immutable_row_mutation',
