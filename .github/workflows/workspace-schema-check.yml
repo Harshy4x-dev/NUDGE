@@ -11,6 +11,10 @@ on:
       - "package-lock.json"
       - ".github/workflows/workspace-schema-check.yml"
 
+concurrency:
+  group: nudge-workspace-schema-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
