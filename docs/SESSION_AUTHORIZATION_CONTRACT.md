@@ -5,6 +5,7 @@ This document defines the minimum authorization boundary for the first real back
 ## Trust boundaries
 - The browser is untrusted. Treat every request body, query parameter, header, workspace ID, member ID, role, channel ID and resource ID as attacker-controlled.
 - A valid Better Auth session proves identity only. It does not prove membership in a workspace or permission to perform an action there.
+- Cookie-authenticated workspace mutations must validate the request Origin against the configured Better Auth application origin; reject missing or mismatched origins.
 - Neon credentials, Better Auth secrets, Resend credentials, AI-provider credentials and channel-provider tokens remain server-only.
 - Never authorize from localStorage, hidden UI controls, client-provided role claims or a workspace identifier alone.
 
