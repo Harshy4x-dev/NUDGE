@@ -55,7 +55,9 @@ The current application is still a browser-only prototype. Hosting and repositor
 - [x] Add server-side Better Auth session and active workspace membership helpers (`lib/workspace-access.js`).
 - [x] Add authenticated workspace list/create API with transactional owner membership and audit event (`api/workspaces/index.js`).
 - [x] Add static security-contract tests for the migration and workspace API.
-- [x] Apply the complete business migration to an isolated, expiring Neon branch after generating Better Auth schema; verify all 22 business tables and the `nudge_auth.user` foreign-key target (run 53275453248).
+- [x] Apply the complete business migration to an isolated, expiring Neon branch after generating Better Auth schema; verify all 22 business tables and the `nudge_auth.user` foreign-key target.
+- [x] Execute real SQL tests on the isolated Neon branch proving cross-workspace message references are rejected and audit/credit-ledger rows cannot be updated or deleted (run 53276146450).
+- [x] Automatically delete the isolated test branch after verification; a separate cleanup workflow removes only NUDGE-prefixed temporary test branches.
 - [x] Add server-side membership authorization helper and workspace/channel read endpoints; extend the same guard to every future tenant route.
 - [ ] Enforce workspace membership checks on every tenant-scoped server request.
 - [ ] Test two independent users in separate workspaces.
@@ -105,6 +107,6 @@ Production launch is blocked until:
 - Neon Managed Auth is provisioned but is not selected as NUDGE's authoritative auth system; self-hosted Better Auth with its Two-Factor plugin is the documented implementation direction.
 - Better Auth schema migration succeeded on an isolated expiring Neon test branch; no production auth migration has been applied.
 - Production Better Auth/Neon/Resend environment variables are not configured in Vercel (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`).
-- The auth UI now calls the Better Auth server, but live sign-in remains blocked until production credentials, email verification/reset flows and end-to-end tests are complete. The workspace and channel schema passed on an isolated Neon branch; the workspace API remains fail-closed until email verification is enabled. Existing inbox content and outbound messaging remain demo-only.
+- The auth UI now calls the Better Auth server, but live sign-in remains blocked until production credentials, email verification/reset flows and end-to-end tests are complete. The workspace and channel schema plus SQL tenant-integrity tests passed on an isolated Neon branch; workspace APIs remain fail-closed until email verification is enabled. Existing inbox content and outbound messaging remain demo-only.
 - Real channel messaging, AI gateway and billing are not connected.
 - Latest Vercel deployment for the current auth implementation reached `READY`; this confirms hosting/build only, not live database connectivity or authenticated user flows.
