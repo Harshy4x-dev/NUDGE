@@ -85,6 +85,8 @@ test("workspace invitations are role-checked, hashed, expiring and bound to the 
   assert.ok(create.includes('["admin", "member", "read_only"]'));
   assert.ok(create.includes('createHash("sha256")'));
   assert.ok(create.includes("interval '7 days'"));
+  assert.ok(create.includes("workspace_invitation_rate_limit"));
+  assert.ok(create.includes("interval '1 hour'"));
   assert.ok(create.includes("workspace.invitation.created"));
   assert.ok(accept.includes("String(user.email || '').toLowerCase()") || accept.includes('String(user.email || "").toLowerCase()'));
   assert.ok(accept.includes("FOR UPDATE OF i"));
