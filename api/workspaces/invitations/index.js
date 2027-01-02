@@ -27,6 +27,18 @@ export default async function handler(req, res) {
     let invitation;
     try {
       await client.query("BEGIN");
+      const recentInvites = await client.query(
+        `SELECT count(*)::int AS total
+           FROM public.workspace_audit_events
+          WHERE workspace_id = $1 AND actor_user_id = $2
+            AND action = 'workspace.invitation.created'
+            AND created_at > now() - interval '1 hour'`,
+        [workspaceId, actor.id],
+      );
+      if (recentInvites.rows[0].total >= 20) {
+        await client.query("ROLLBACK");
+        return reply(res, 429, { error: "workspace_invitation_rate_limit" });
+      }
       const existing = await client.query(
         `SELECT 1 FROM public.workspace_memberships m
           JOIN nudge_auth."user" u ON u.id = m.user_id
