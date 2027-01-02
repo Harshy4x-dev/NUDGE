@@ -7,7 +7,7 @@ const errors = [];
 for (const file of required) {
   try { await access(path.join(root, file)); } catch { errors.push(`Missing Vite build output: ${file}`); }
 }
-for (const file of ["app 2.js", "src/auth-entry.js", "src/invite-entry.js", "lib/workspace-access.js", "api/workspaces/index.js", "api/workspaces/invitations/index.js", "api/workspaces/invitations/accept.js", "api/channels/catalog.js", "api/channels/connections.js"]) {
+for (const file of ["app 2.js", "src/auth-entry.js", "src/invite-entry.js", "lib/workspace-access.js", "api/workspaces/index.js", "api/workspaces/invitations/index.js", "api/workspaces/invitations/accept.js", "api/workspaces/members/index.js", "api/channels/catalog.js", "api/channels/connections.js"]) {
   const result = spawnSync(process.execPath, ["--check", file], { cwd: root, encoding: "utf8" });
   if (result.status !== 0) errors.push(`JavaScript syntax check failed for ${file}: ${result.stderr || result.stdout}`);
 }
