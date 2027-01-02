@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from "node:crypto";
 import { Resend } from "resend";
 import { pool } from "../../../lib/auth.js";
-import { jsonBody, requireVerifiedUser, requireWorkspaceRole, validWorkspaceId } from "../../../lib/workspace-access.js";
+import { jsonBody, requireSameOrigin, requireVerifiedUser, requireWorkspaceRole, validWorkspaceId } from "../../../lib/workspace-access.js";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const reply = (res, status, body) => res.status(status).json(body);
@@ -9,6 +9,7 @@ const reply = (res, status, body) => res.status(status).json(body);
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return reply(res, 405, { error: "method_not_allowed" }); }
   try {
+    if (!requireSameOrigin(req)) return reply(res, 403, { error: "same_origin_required" });
     const actor = await requireVerifiedUser(req, res);
     if (!actor) return;
     const body = jsonBody(req);
