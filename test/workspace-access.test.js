@@ -59,3 +59,12 @@ test("workspace API lists only the session user's memberships and creates owner 
   assert.ok(route.includes("workspace.created"));
   assert.doesNotMatch(route, /body\.userId|body\.owner_user_id|body\.role/);
 });
+
+test("connected-account listing is workspace-scoped and never selects encrypted token fields", async () => {
+  const route = await read("api/channels/connections.js");
+  assert.ok(route.includes("requireVerifiedUser(req, res)"));
+  assert.ok(route.includes("requireWorkspaceRole(user.id, workspaceId)"));
+  assert.ok(route.includes("WHERE workspace_id = $1"));
+  assert.ok(route.includes("provider_account_id"));
+  assert.doesNotMatch(route, /access_token_ciphertext|refresh_token_ciphertext|req\.query\.userId|req\.body\.role/);
+});
