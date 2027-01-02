@@ -46,6 +46,9 @@ CREATE TABLE IF NOT EXISTS public.workspace_invitations (
 CREATE INDEX IF NOT EXISTS workspace_invitations_pending_idx
   ON public.workspace_invitations (workspace_id, expires_at)
   WHERE accepted_at IS NULL AND revoked_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS workspace_invitations_one_pending_per_email_idx
+  ON public.workspace_invitations (workspace_id, lower(email))
+  WHERE accepted_at IS NULL AND revoked_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS public.workspace_audit_events (
   id bigserial PRIMARY KEY,
