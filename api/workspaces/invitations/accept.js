@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { pool } from "../../lib/auth.js";
-import { jsonBody, requireVerifiedUser } from "../../lib/workspace-access.js";
+import { jsonBody, requireSameOrigin, requireVerifiedUser } from "../../lib/workspace-access.js";
 
 const reply = (res, status, body) => res.status(status).json(body);
 
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return reply(res, 405, { error: "method_not_allowed" }); }
   try {
+    if (!requireSameOrigin(req)) return reply(res, 403, { error: "same_origin_required" });
     const user = await requireVerifiedUser(req, res);
     if (!user) return;
     const token = jsonBody(req)?.token;
