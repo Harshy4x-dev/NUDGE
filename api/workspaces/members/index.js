@@ -25,9 +25,15 @@ export default async function handler(req, res) {
            FROM public.workspace_memberships m
            JOIN nudge_auth."user" u ON u.id = m.user_id
           WHERE m.workspace_id = $1 AND m.status = 'active'
+            AND EXISTS (
+              SELECT 1 FROM public.workspace_memberships actor_membership
+              JOIN public.workspaces w ON w.id = actor_membership.workspace_id
+              WHERE actor_membership.workspace_id = $1 AND actor_membership.user_id = $2
+                AND actor_membership.status = 'active' AND w.status = 'active'
+            )
           ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'member' THEN 2 ELSE 3 END,
                    m.created_at ASC`,
-        [workspaceId],
+        [workspaceId, actor.id],
       );
       return reply(res, 200, { members: result.rows });
     }
