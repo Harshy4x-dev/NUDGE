@@ -61,11 +61,17 @@ jobs:
         run: psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --file db/migrations/001_workspace_channels.sql
       - name: Verify required tenant tables and auth foreign key
         run: |
-          psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --tuples-only --command "
-            SELECT to_regclass('public.workspaces'),
-                   to_regclass('public.workspace_memberships'),
-                   to_regclass('public.channel_connections'),
-                   to_regclass('public.channel_oauth_attempts'),
-                   to_regclass('public.channel_webhook_events'),
-                   to_regclass('nudge_auth.user');
-          " | grep -q 'workspaces'
+          TABLE_COUNT="$(psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --tuples-only --no-align --command "
+            SELECT count(*)
+              FROM unnest(ARRAY[
+                'public.workspaces','public.workspace_memberships','public.workspace_invitations',
+                'public.workspace_audit_events','public.channel_connections','public.channel_oauth_attempts',
+                'public.channel_webhook_events','public.contacts','public.conversations','public.messages',
+                'public.message_delivery_attempts','public.plan_catalog','public.workspace_subscriptions',
+                'public.credit_lots','public.credit_ledger_entries','public.credit_reservations',
+                'public.credit_reservation_allocations','public.ai_jobs','public.ai_usage_records',
+                'public.automation_rules','public.automation_runs','public.payment_events','nudge_auth.user'
+              ]) AS required_table(name)
+             WHERE to_regclass(name) IS NOT NULL;
+          ")"
+          test "$TABLE_COUNT" = "23"
