@@ -1,0 +1,46 @@
+name: Clean up NUDGE temporary Neon test branches
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-neon-test-branches.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: shy-king-67893916
+    steps:
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install --yes jq
+      - name: Delete only NUDGE-created temporary test branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCHES_JSON="$(npx --yes neonctl branches list --project-id "$NEON_PROJECT_ID" --output json)"
+          printf '%s' "$BRANCHES_JSON" > /tmp/neon-branches.json
+          jq -e 'if type == "array" then . else (.branches // .data // []) end' /tmp/neon-branches.json >/tmp/neon-branch-list.json
+          mapfile -t BRANCH_IDS < <(
+            jq -r '
+              .[] |
+              select((.name // "") | test("^nudge-(workspace|auth)-check-[0-9]+$")) |
+              .id // empty
+            ' /tmp/neon-branch-list.json
+          )
+          if [ "${#BRANCH_IDS[@]}" -eq 0 ]; then
+            echo "No NUDGE temporary test branches found."
+            exit 0
+          fi
+          for BRANCH_ID in "${BRANCH_IDS[@]}"; do
+            echo "Deleting NUDGE temporary test branch $BRANCH_ID"
+            curl --fail-with-body --silent --show-error --request DELETE \
+              "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$BRANCH_ID" \
+              --header "accept: application/json" \
+              --header "Authorization: Bearer $NEON_API_KEY"
+          done
