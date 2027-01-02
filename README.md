@@ -26,6 +26,8 @@ The first server-side workspace layer is now in the repository:
 - `db/migrations/001_workspace_channels.sql` — review-gated Neon migration for workspace ownership, memberships, invitations, audit events, channel connections, OAuth attempts and webhook event intake.
 - `lib/workspace-access.js` — Better Auth session resolution and server-side active-membership/role checks.
 - `api/workspaces/index.js` — authenticated workspace listing and transactional workspace creation.
+- `api/workspaces/members/index.js` — tenant-scoped member listing, owner-only role changes and controlled removal.
+- `api/workspaces/invitations/` — role-checked invitations, hashed single-use tokens, email delivery and acceptance.
 - `.github/workflows/workspace-schema-check.yml` — applies the migration only to a new, expiring non-production Neon branch after generating Better Auth's schema.
 
 The migration is not automatically run in production. The workspace API deliberately requires verified email and enabled 2FA; email verification is not yet implemented, so these endpoints remain fail-closed until that auth release gate is completed. The API does not convert the existing seeded demo inbox into persistent customer messaging.
