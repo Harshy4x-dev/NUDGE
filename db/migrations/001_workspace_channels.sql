@@ -178,6 +178,7 @@ CREATE TABLE IF NOT EXISTS public.messages (
   sent_by text REFERENCES nudge_auth."user"(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (workspace_id, id),
   FOREIGN KEY (workspace_id, conversation_id)
     REFERENCES public.conversations (workspace_id, id) ON DELETE CASCADE,
   FOREIGN KEY (workspace_id, channel_id)
