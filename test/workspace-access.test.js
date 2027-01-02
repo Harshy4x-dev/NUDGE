@@ -68,3 +68,11 @@ test("connected-account listing is workspace-scoped and never selects encrypted 
   assert.ok(route.includes("provider_account_id"));
   assert.doesNotMatch(route, /access_token_ciphertext|refresh_token_ciphertext|req\.query\.userId|req\.body\.role/);
 });
+
+test("channel capability catalogue is public metadata and never claims provider credentials", async () => {
+  const route = await read("api/channels/catalog.js");
+  assert.ok(route.includes("CHANNELS.map"));
+  assert.ok(route.includes("CHANNEL_GROUPS"));
+  assert.ok(route.includes("priority"));
+  assert.doesNotMatch(route, /access_token|refresh_token|client_secret|process\.env/);
+});
