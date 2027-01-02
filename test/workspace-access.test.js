@@ -111,3 +111,14 @@ test("workspace member APIs enforce owner/admin role boundaries and prevent owne
   assert.ok(route.includes("EXISTS ("));
   assert.doesNotMatch(route, /req\.body\.role\s*===\s*"owner"/);
 });
+
+test("workspace management UI uses authenticated server APIs rather than browser-owned membership data", async () => {
+  const page = await read("workspaces.html");
+  const app = await read("src/workspace-entry.js");
+  assert.ok(page.includes('src="/src/workspace-entry.js"'));
+  assert.ok(app.includes('request("/api/workspaces")'));
+  assert.ok(app.includes('method: "POST"'));
+  assert.ok(app.includes("/api/workspaces/invitations"));
+  assert.ok(app.includes("/api/workspaces/members?workspaceId="));
+  assert.doesNotMatch(app, /localStorage|workspaceId\s*=\s*form/);
+});
