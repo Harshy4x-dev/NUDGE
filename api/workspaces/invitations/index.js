@@ -58,6 +58,13 @@ export default async function handler(req, res) {
         [workspaceId, email],
       );
       if (existing.rowCount) { await client.query("ROLLBACK"); return reply(res, 409, { error: "already_a_member" }); }
+      await client.query(
+        `UPDATE public.workspace_invitations
+            SET revoked_at = now()
+          WHERE workspace_id = $1 AND lower(email) = $2
+            AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at <= now()`,
+        [workspaceId, email],
+      );
       const pending = await client.query(
         `SELECT id FROM public.workspace_invitations
           WHERE workspace_id = $1 AND lower(email) = $2 AND accepted_at IS NULL
