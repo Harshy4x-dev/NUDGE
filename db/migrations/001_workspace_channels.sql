@@ -241,6 +241,9 @@ CREATE TABLE IF NOT EXISTS public.workspace_subscriptions (
 );
 CREATE INDEX IF NOT EXISTS workspace_subscriptions_status_idx
   ON public.workspace_subscriptions (workspace_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS workspace_one_current_subscription_idx
+  ON public.workspace_subscriptions (workspace_id)
+  WHERE status IN ('trialing','active','past_due');
 
 CREATE TABLE IF NOT EXISTS public.credit_lots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -279,7 +282,6 @@ CREATE TABLE IF NOT EXISTS public.credit_reservations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
   actor_user_id text REFERENCES nudge_auth."user"(id) ON DELETE SET NULL,
-  ai_job_id uuid,
   idempotency_key text NOT NULL,
   amount_reserved bigint NOT NULL CHECK (amount_reserved > 0),
   amount_settled bigint NOT NULL DEFAULT 0 CHECK (amount_settled >= 0 AND amount_settled <= amount_reserved),
