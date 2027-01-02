@@ -19,6 +19,17 @@ NUDGE is an omnichannel messaging workspace prototype with a shared inbox, AI re
 
 The existing design is intentionally retained. New features must fit the current design system rather than replacing its theme, typography, layout, components, or Liquid Glass treatment.
 
+## Workspace backend foundation
+
+The first server-side workspace layer is now in the repository:
+
+- `db/migrations/001_workspace_channels.sql` — review-gated Neon migration for workspace ownership, memberships, invitations, audit events, channel connections, OAuth attempts and webhook event intake.
+- `lib/workspace-access.js` — Better Auth session resolution and server-side active-membership/role checks.
+- `api/workspaces/index.js` — authenticated workspace listing and transactional workspace creation.
+- `.github/workflows/workspace-schema-check.yml` — applies the migration only to a new, expiring non-production Neon branch after generating Better Auth's schema.
+
+The migration is not automatically run in production. The workspace API deliberately requires verified email and enabled 2FA; email verification is not yet implemented, so these endpoints remain fail-closed until that auth release gate is completed. The API does not convert the existing seeded demo inbox into persistent customer messaging.
+
 ## Omnichannel customer acquisition & sales autopilot
 
 NUDGE's planned Sales Autopilot is a paid, multi-tenant capability for every eligible customer—not a PAXORA-only feature and not a WhatsApp-only tool. Customers connect eligible social, messaging, SMS and email accounts through official OAuth, embedded onboarding, bot installation or authorized providers. See `docs/OMNICHANNEL_SALES_AUTOPILOT.md` for the approved scope, connector catalogue, account-linking security, platform limitations, consent rules and delivery sequence. PAXORA is the first internal pilot only. This is a product specification; it does not mean any external channel is connected or outbound messaging is live.
