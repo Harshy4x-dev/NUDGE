@@ -396,4 +396,40 @@ CREATE TABLE IF NOT EXISTS public.payment_events (
   UNIQUE (provider, provider_event_id)
 );
 
+
+CREATE OR REPLACE FUNCTION public.nudge_reject_immutable_row_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  RAISE EXCEPTION 'NUDGE append-only record cannot be updated or deleted: %', TG_TABLE_NAME
+    USING ERRCODE = '55000';
+END;
+$;
+
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+     WHERE tgname = 'workspace_audit_events_append_only'
+       AND tgrelid = 'public.workspace_audit_events'::regclass
+       AND NOT tgisinternal
+  ) THEN
+    CREATE TRIGGER workspace_audit_events_append_only
+      BEFORE UPDATE OR DELETE ON public.workspace_audit_events
+      FOR EACH ROW EXECUTE FUNCTION public.nudge_reject_immutable_row_mutation();
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+     WHERE tgname = 'credit_ledger_entries_append_only'
+       AND tgrelid = 'public.credit_ledger_entries'::regclass
+       AND NOT tgisinternal
+  ) THEN
+    CREATE TRIGGER credit_ledger_entries_append_only
+      BEFORE UPDATE OR DELETE ON public.credit_ledger_entries
+      FOR EACH ROW EXECUTE FUNCTION public.nudge_reject_immutable_row_mutation();
+  END IF;
+END;
+$;
+
 COMMIT;
