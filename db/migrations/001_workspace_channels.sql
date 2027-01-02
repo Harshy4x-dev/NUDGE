@@ -400,14 +400,14 @@ CREATE TABLE IF NOT EXISTS public.payment_events (
 CREATE OR REPLACE FUNCTION public.nudge_reject_immutable_row_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $nudge$
 BEGIN
   RAISE EXCEPTION 'NUDGE append-only record cannot be updated or deleted: %', TG_TABLE_NAME
     USING ERRCODE = '55000';
 END;
-$;
+$nudge$;
 
-DO $
+DO $nudge$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_trigger
@@ -430,6 +430,6 @@ BEGIN
       FOR EACH ROW EXECUTE FUNCTION public.nudge_reject_immutable_row_mutation();
   END IF;
 END;
-$;
+$nudge$;
 
 COMMIT;
