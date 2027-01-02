@@ -11,8 +11,12 @@ This document tracks the implementation sequence for the NUDGE Connected Account
 - [x] PKCE S256 pair generation.
 - [x] AES-256-GCM encryption/decryption primitive for provider tokens.
 - [x] Automated tests for the catalogue and security primitives.
-- [ ] Workspace membership and server-side tenant authorization.
-- [ ] Persistent provider connection schema and encrypted token vault integration.
+- [x] Review-gated workspace, membership, invitation and audit schema migration drafted (`db/migrations/001_workspace_channels.sql`); not applied to a database.
+- [x] Server-side Better Auth session, verified-email/2FA gate and active membership role lookup helper (`lib/workspace-access.js`).
+- [x] Authenticated workspace list/create API with transactional owner membership and audit event (`api/workspaces/index.js`).
+- [x] Persistent channel connection, OAuth attempt and webhook inbox table definitions drafted with workspace-scoped composite foreign key; not yet runtime-tested against Neon.
+- [ ] Apply migration to an isolated Neon branch, verify the generated Better Auth user table, and run real cross-tenant API tests.
+- [ ] Complete token vault integration, key rotation and provider-specific secret lifecycle.
 - [ ] OAuth callback routes, one-time state/nonce consumption and provider-specific authorization.
 - [ ] Provider account discovery and user-selected account binding.
 - [ ] Webhook signature verification, normalized event ingestion and idempotency.
@@ -82,6 +86,8 @@ A connector is not production-ready until all of the following pass:
 - Clear UI capability state for every unsupported or unavailable operation.
 - Usage/credit metering and external provider charges disclosed before paid activation.
 
-## Important status
+## Current backend milestone
+
+The first workspace backend layer is now in source control: migration draft, server-side identity/membership guard, and workspace list/create API. It is deliberately fail-closed unless the session user has verified email and Better Auth 2FA enabled. The repository currently has email verification disabled in Better Auth, and the business migration has not been applied, so these routes are not yet usable by ordinary new accounts. The migration is not automatically executed by deployment.
 
 The catalogue and cryptographic helper tests are code, but they do not establish a live OAuth integration. No channel connection, inbox sync or outbound message should be represented as working until the release gates above are completed.
