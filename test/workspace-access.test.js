@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
+
+test("workspace migration creates tenant, membership and security records without modifying auth schemas", async () => {
+  const sql = await read("db/migrations/001_workspace_channels.sql");
+  for (const value of [
+    'CREATE TABLE IF NOT EXISTS public.workspaces',
+    'CREATE TABLE IF NOT EXISTS public.workspace_memberships',
+    'CREATE TABLE IF NOT EXISTS public.workspace_invitations',
+    'CREATE TABLE IF NOT EXISTS public.workspace_audit_events',
+    'CREATE TABLE IF NOT EXISTS public.channel_connections',
+    'CREATE TABLE IF NOT EXISTS public.channel_oauth_attempts',
+    'CREATE TABLE IF NOT EXISTS public.channel_webhook_events',
+    'UNIQUE (workspace_id, user_id)',
+    'FOREIGN KEY (workspace_id, connection_id)',
+    'REFERENCES nudge_auth."user"(id)',
+    'signature_verified boolean NOT NULL DEFAULT false',
+    'REVIEW REQUIRED',
+  ]) assert.ok(sql.includes(value), `Missing migration invariant: ${value}`);
+  assert.doesNotMatch(sql, /DROP TABLE|TRUNCATE|ALTER SCHEMA|DROP SCHEMA/i);
+});
+
+test("workspace access derives identity from Better Auth and checks active membership in SQL", async () => {
+  const access = await read("lib/workspace-access.js");
+  assert.ok(access.includes("auth.api.getSession"));
+  assert.ok(access.includes("user.emailVerified !== true"));
+  assert.ok(access.includes("user.twoFactorEnabled !== true"));
+  assert.ok(access.includes("m.user_id = $1 AND m.workspace_id = $2"));
+  assert.ok(access.includes("m.status = 'active' AND w.status = 'active'"));
+  assert.doesNotMatch(access, /localStorage|req\.body\.userId|req\.body\.role/);
+});
+
+test("workspace API lists only the session user's memberships and creates owner membership atomically", async () => {
+  const route = await read("api/workspaces/index.js");
+  assert.ok(route.includes("requireVerifiedUser(req, res)"));
+  assert.ok(route.includes("WHERE m.user_id = $1"));
+  assert.ok(route.includes("BEGIN"));
+  assert.ok(route.includes("COMMIT"));
+  assert.ok(route.includes("ROLLBACK"));
+  assert.ok(route.includes("'owner', 'active'"));
+  assert.ok(route.includes("workspace.created"));
+  assert.doesNotMatch(route, /body\.userId|body\.owner_user_id|body\.role/);
+});
