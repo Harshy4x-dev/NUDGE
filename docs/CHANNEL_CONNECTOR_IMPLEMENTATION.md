@@ -14,6 +14,8 @@ This document tracks the implementation sequence for the NUDGE Connected Account
 - [x] Review-gated workspace, membership, invitation and audit schema migration drafted (`db/migrations/001_workspace_channels.sql`); not applied to a database.
 - [x] Server-side Better Auth session, verified-email/2FA gate and active membership role lookup helper (`lib/workspace-access.js`).
 - [x] Authenticated workspace list/create API with transactional owner membership and audit event (`api/workspaces/index.js`).
+- [x] Workspace member list, owner-only role changes, and safe removal APIs (`api/workspaces/members/index.js`).
+- [x] Role-checked workspace invitation creation, hashed single-use token, seven-day expiry, Resend delivery, acceptance page and email-bound acceptance (`api/workspaces/invitations/`).
 - [x] Tenant-scoped connected-account metadata listing API (`api/channels/connections.js`); token ciphertext is never selected or returned.
 - [x] Public provider capability catalogue API (`api/channels/catalog.js`) with no credentials or account secrets.
 - [x] Expanded migration draft for contacts, conversations, messages, delivery attempts, plan/subscription, credit lots/ledger/reservations, AI usage, automation and payment-event records.
