@@ -69,13 +69,6 @@ jobs:
         run: psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --file db/migrations/001_workspace_channels.sql
       - name: Exercise cross-tenant constraints and append-only protections
         run: psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --file db/tests/001_workspace_constraints.sql
-      - name: Delete isolated Neon test branch
-        if: always() && env.NEON_TEST_BRANCH_ID != ''
-        run: |
-          curl --fail-with-body --silent --show-error --request DELETE \
-            "https://console.neon.tech/api/v2/projects/shy-king-67893916/branches/$NEON_TEST_BRANCH_ID" \
-            --header "accept: application/json" \
-            --header "Authorization: Bearer $NEON_API_KEY"
       - name: Verify required tenant tables and auth foreign key
         run: |
           TABLE_COUNT="$(psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --tuples-only --no-align --command "
@@ -92,3 +85,10 @@ jobs:
              WHERE to_regclass(name) IS NOT NULL;
           ")"
           test "$TABLE_COUNT" = "23"
+      - name: Delete isolated Neon test branch
+        if: always() && env.NEON_TEST_BRANCH_ID != ''
+        run: |
+          curl --fail-with-body --silent --show-error --request DELETE \
+            "https://console.neon.tech/api/v2/projects/shy-king-67893916/branches/$NEON_TEST_BRANCH_ID" \
+            --header "accept: application/json" \
+            --header "Authorization: Bearer $NEON_API_KEY"
