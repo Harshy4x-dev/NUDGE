@@ -15,6 +15,7 @@ This document tracks the implementation sequence for the NUDGE Connected Account
 - [x] Server-side Better Auth session, verified-email/2FA gate and active membership role lookup helper (`lib/workspace-access.js`).
 - [x] Authenticated workspace list/create API with transactional owner membership and audit event (`api/workspaces/index.js`).
 - [x] Tenant-scoped connected-account metadata listing API (`api/channels/connections.js`); token ciphertext is never selected or returned.
+- [x] Public provider capability catalogue API (`api/channels/catalog.js`) with no credentials or account secrets.
 - [x] Expanded migration draft for contacts, conversations, messages, delivery attempts, plan/subscription, credit lots/ledger/reservations, AI usage, automation and payment-event records.
 - [x] Added server-only environment placeholders for OAuth state signing and channel token encryption.
 - [x] Persistent channel connection, OAuth attempt and webhook inbox table definitions drafted with workspace-scoped composite foreign key; not yet runtime-tested against Neon.
@@ -66,8 +67,8 @@ iMessage personal inbox automation is not a general public integration. Do not b
 
 ## API shape after prerequisites
 
-- GET /api/channels/catalog — public capability catalogue only; no secrets.
-- GET /api/channels/connections — current user's authorized workspace connections and safe metadata only.
+- [x] GET /api/channels/catalog — public capability catalogue only; no secrets.
+- [x] GET /api/channels/connections — current user's authorized workspace connections and safe metadata only.
 - POST /api/channels/:provider/connect — authenticated, role-checked OAuth initiation; returns a provider authorization URL.
 - GET /api/channels/:provider/callback — validates state, consumes nonce, exchanges code server-side and binds only the authorized selected account.
 - POST /api/channels/:connectionId/disconnect — role-checked disconnect and token revocation.
