@@ -14,8 +14,12 @@ This document tracks the implementation sequence for the NUDGE Connected Account
 - [x] Review-gated workspace, membership, invitation and audit schema migration drafted (`db/migrations/001_workspace_channels.sql`); not applied to a database.
 - [x] Server-side Better Auth session, verified-email/2FA gate and active membership role lookup helper (`lib/workspace-access.js`).
 - [x] Authenticated workspace list/create API with transactional owner membership and audit event (`api/workspaces/index.js`).
+- [x] Tenant-scoped connected-account metadata listing API (`api/channels/connections.js`); token ciphertext is never selected or returned.
+- [x] Expanded migration draft for contacts, conversations, messages, delivery attempts, plan/subscription, credit lots/ledger/reservations, AI usage, automation and payment-event records.
+- [x] Added server-only environment placeholders for OAuth state signing and channel token encryption.
 - [x] Persistent channel connection, OAuth attempt and webhook inbox table definitions drafted with workspace-scoped composite foreign key; not yet runtime-tested against Neon.
-- [ ] Apply migration to an isolated Neon branch, verify the generated Better Auth user table, and run real cross-tenant API tests.
+- [ ] Pass the isolated Neon migration workflow; an initial run caught and fixed a missing composite unique key on messages. The corrected run is pending.
+- [ ] Run real cross-tenant API tests against the isolated database.
 - [ ] Complete token vault integration, key rotation and provider-specific secret lifecycle.
 - [ ] OAuth callback routes, one-time state/nonce consumption and provider-specific authorization.
 - [ ] Provider account discovery and user-selected account binding.
