@@ -76,3 +76,19 @@ test("channel capability catalogue is public metadata and never claims provider 
   assert.ok(route.includes("priority"));
   assert.doesNotMatch(route, /access_token|refresh_token|client_secret|process\.env/);
 });
+
+test("workspace invitations are role-checked, hashed, expiring and bound to the signed-in email", async () => {
+  const create = await read("api/workspaces/invitations/index.js");
+  const accept = await read("api/workspaces/invitations/accept.js");
+  const page = await read("src/invite-entry.js");
+  assert.ok(create.includes('["owner", "admin"]'));
+  assert.ok(create.includes('["admin", "member", "read_only"]'));
+  assert.ok(create.includes('createHash("sha256")'));
+  assert.ok(create.includes("interval '7 days'"));
+  assert.ok(create.includes("workspace.invitation.created"));
+  assert.ok(accept.includes("String(user.email || '').toLowerCase()") || accept.includes('String(user.email || "").toLowerCase()'));
+  assert.ok(accept.includes("FOR UPDATE OF i"));
+  assert.ok(accept.includes("workspace.invitation.accepted"));
+  assert.ok(page.includes("/api/workspaces/invitations/accept"));
+  assert.doesNotMatch(create + accept, /console\.(log|error).*token/);
+});
