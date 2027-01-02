@@ -19,8 +19,14 @@ export default async function handler(req, res) {
               disconnected_at, created_at, updated_at
          FROM public.channel_connections
         WHERE workspace_id = $1
+          AND EXISTS (
+            SELECT 1 FROM public.workspace_memberships m
+            JOIN public.workspaces w ON w.id = m.workspace_id
+            WHERE m.workspace_id = $1 AND m.user_id = $2
+              AND m.status = 'active' AND w.status = 'active'
+          )
         ORDER BY created_at DESC`,
-      [workspaceId],
+      [workspaceId, user.id],
     );
     return res.status(200).json({ connections: result.rows });
   } catch {
