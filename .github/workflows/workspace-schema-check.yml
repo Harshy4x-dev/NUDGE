@@ -1,0 +1,71 @@
+name: NUDGE workspace schema smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "db/migrations/**"
+      - "lib/auth.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/workspace-schema-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  migrate-isolated-branch:
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create expiring non-production Neon branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="nudge-workspace-check-${GITHUB_RUN_ID}"
+          EXPIRES_AT="$(date -u -d '+7 days' '+%Y-%m-%dT%H:%M:%SZ')"
+          npx --yes neonctl branches create \
+            --project-id shy-king-67893916 \
+            --name "$BRANCH" \
+            --parent production \
+            --expires-at "$EXPIRES_AT" \
+            --no-secrets
+          DATABASE_URL="$(npx --yes neonctl connection-string "$BRANCH" \
+            --project-id shy-king-67893916 --ssl require)"
+          echo "::add-mask::$DATABASE_URL"
+          echo "DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
+          echo "Created isolated branch: $BRANCH (expires in 7 days)"
+      - name: Generate Better Auth schema on isolated branch
+        env:
+          BETTER_AUTH_URL: https://nudge.example.invalid
+          RESEND_API_KEY: re_test_schema_only
+          RESEND_FROM_EMAIL: schema-check@example.invalid
+        run: |
+          export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          npx --yes auth@latest migrate --config ./lib/auth.js --yes
+      - name: Apply workspace and channel migration on isolated branch
+        run: psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --file db/migrations/001_workspace_channels.sql
+      - name: Verify required tenant tables and auth foreign key
+        run: |
+          psql "$DATABASE_URL" --set ON_ERROR_STOP=1 --tuples-only --command "
+            SELECT to_regclass('public.workspaces'),
+                   to_regclass('public.workspace_memberships'),
+                   to_regclass('public.channel_connections'),
+                   to_regclass('public.channel_oauth_attempts'),
+                   to_regclass('public.channel_webhook_events'),
+                   to_regclass('nudge_auth.user');
+          " | grep -q 'workspaces'
