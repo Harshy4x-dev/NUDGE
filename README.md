@@ -25,6 +25,7 @@ The first server-side workspace layer is now in the repository:
 
 - `db/migrations/001_workspace_channels.sql` — review-gated Neon migration for workspace ownership, memberships, invitations, audit events, channel connections, OAuth attempts and webhook event intake.
 - `lib/workspace-access.js` — Better Auth session resolution and server-side active-membership/role checks.
+- `workspaces.html` — workspace creation, member directory and invitation interface.
 - `api/workspaces/index.js` — authenticated workspace listing and transactional workspace creation.
 - `api/workspaces/members/index.js` — tenant-scoped member listing, owner-only role changes and controlled removal.
 - `api/workspaces/invitations/` — role-checked invitations, hashed single-use tokens, email delivery and acceptance.
