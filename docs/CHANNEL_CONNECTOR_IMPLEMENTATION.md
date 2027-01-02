@@ -22,7 +22,8 @@ This document tracks the implementation sequence for the NUDGE Connected Account
 - [x] Added server-only environment placeholders for OAuth state signing and channel token encryption.
 - [x] Persistent channel connection, OAuth attempt and webhook inbox table definitions drafted with workspace-scoped composite foreign key; not yet runtime-tested against Neon.
 - [x] Pass the isolated Neon migration workflow after fixing a missing composite unique key on messages. Better Auth schema, all 22 business tables and the auth foreign-key dependency were verified on an expiring non-production branch (run 53275453248).
-- [ ] Run real cross-tenant API tests against the isolated database.
+- [x] Run isolated Neon SQL integration checks: cross-workspace message reference rejected; audit and credit-ledger mutation rejected (run 53276146450).
+- [x] Clean up the temporary Neon branch after each schema test.
 - [ ] Complete token vault integration, key rotation and provider-specific secret lifecycle.
 - [ ] OAuth callback routes, one-time state/nonce consumption and provider-specific authorization.
 - [ ] Provider account discovery and user-selected account binding.
