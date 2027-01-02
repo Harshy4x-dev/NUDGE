@@ -51,7 +51,11 @@ The current application is still a browser-only prototype. Hosting and repositor
 
 - [x] Draft the Neon tenant, messaging, subscription, credit-ledger and AI-job data model with explicit non-production migration boundaries (`docs/NEON_DATA_MODEL.md`).
 - [x] Define the server-side session, workspace membership, tenant-scoped query, background-job and webhook authorization contract (`docs/SESSION_AUTHORIZATION_CONTRACT.md`).
-- [ ] Create Neon migrations for workspaces, memberships, subscriptions and credit tables.
+- [x] Create a review-gated Neon migration for workspaces, memberships, invitations, audit events, channel connections, OAuth attempts and webhook inbox (`db/migrations/001_workspace_channels.sql`). The migration has not been applied to any database.
+- [x] Add server-side Better Auth session and active workspace membership helpers (`lib/workspace-access.js`).
+- [x] Add authenticated workspace list/create API with transactional owner membership and audit event (`api/workspaces/index.js`).
+- [x] Add static security-contract tests for the migration and workspace API.
+- [ ] Apply the workspace migration to an isolated Neon branch and verify Better Auth's generated `nudge_auth."user"` table shape before any production migration.
 - [ ] Enforce workspace membership checks on every tenant-scoped server request.
 - [ ] Test two independent users in separate workspaces.
 - [ ] Verify non-members cannot read another workspace's data.
