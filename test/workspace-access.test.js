@@ -103,5 +103,7 @@ test("workspace member APIs enforce owner/admin role boundaries and prevent owne
   assert.ok(route.includes('target.rows[0].role === "owner"'));
   assert.ok(route.includes("workspace.member.role_changed"));
   assert.ok(route.includes("workspace.member.removed"));
+  assert.ok(route.includes("FOR UPDATE OF m"));
+  assert.ok(route.includes("EXISTS ("));
   assert.doesNotMatch(route, /req\.body\.role\s*===\s*"owner"/);
 });
