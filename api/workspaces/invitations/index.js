@@ -27,6 +27,18 @@ export default async function handler(req, res) {
     let invitation;
     try {
       await client.query("BEGIN");
+      const actorAccess = await client.query(
+        `SELECT m.role FROM public.workspace_memberships m
+           JOIN public.workspaces w ON w.id = m.workspace_id
+          WHERE m.workspace_id = $1 AND m.user_id = $2
+            AND m.status = 'active' AND w.status = 'active'
+          FOR UPDATE OF m`,
+        [workspaceId, actor.id],
+      );
+      if (!actorAccess.rowCount || !["owner", "admin"].includes(actorAccess.rows[0].role)) {
+        await client.query("ROLLBACK");
+        return reply(res, 403, { error: "administrator_role_required" });
+      }
       const recentInvites = await client.query(
         `SELECT count(*)::int AS total
            FROM public.workspace_audit_events
