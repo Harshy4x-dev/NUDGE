@@ -43,6 +43,18 @@ export default async function handler(req, res) {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
+        const actorAccess = await client.query(
+          `SELECT m.role FROM public.workspace_memberships m
+             JOIN public.workspaces w ON w.id = m.workspace_id
+            WHERE m.workspace_id = $1 AND m.user_id = $2
+              AND m.status = 'active' AND w.status = 'active'
+            FOR UPDATE OF m`,
+          [workspaceId, actor.id],
+        );
+        if (!actorAccess.rowCount || actorAccess.rows[0].role !== "owner") {
+          await client.query("ROLLBACK");
+          return reply(res, 403, { error: "owner_role_required" });
+        }
         const changed = await client.query(
           `UPDATE public.workspace_memberships
               SET role = $3, updated_at = now()
@@ -66,6 +78,19 @@ export default async function handler(req, res) {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      const actorAccess = await client.query(
+        `SELECT m.role FROM public.workspace_memberships m
+           JOIN public.workspaces w ON w.id = m.workspace_id
+          WHERE m.workspace_id = $1 AND m.user_id = $2
+            AND m.status = 'active' AND w.status = 'active'
+          FOR UPDATE OF m`,
+        [workspaceId, actor.id],
+      );
+      if (!actorAccess.rowCount || !["owner", "admin"].includes(actorAccess.rows[0].role)) {
+        await client.query("ROLLBACK");
+        return reply(res, 403, { error: "administrator_role_required" });
+      }
+      const actorRole = actorAccess.rows[0].role;
       const target = await client.query(
         `SELECT role FROM public.workspace_memberships
           WHERE workspace_id = $1 AND user_id = $2 AND status = 'active'
@@ -76,7 +101,7 @@ export default async function handler(req, res) {
         await client.query("ROLLBACK");
         return reply(res, 404, { error: "member_not_found" });
       }
-      if (membership.role === "admin" && target.rows[0].role === "admin") {
+      if (actorRole === "admin" && target.rows[0].role === "admin") {
         await client.query("ROLLBACK");
         return reply(res, 403, { error: "owner_required_to_remove_admin" });
       }
